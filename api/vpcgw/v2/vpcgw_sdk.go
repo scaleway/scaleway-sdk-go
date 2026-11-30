@@ -90,6 +90,45 @@ func (enum *GatewayNetworkStatus) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+type GatewayRoutingType string
+
+const (
+	GatewayRoutingTypeUnknownRoutingType = GatewayRoutingType("unknown_routing_type")
+	GatewayRoutingTypeLocal              = GatewayRoutingType("local")
+	GatewayRoutingTypeVpc                = GatewayRoutingType("vpc")
+)
+
+func (enum GatewayRoutingType) String() string {
+	if enum == "" {
+		// return default value if empty
+		return string(GatewayRoutingTypeUnknownRoutingType)
+	}
+	return string(enum)
+}
+
+func (enum GatewayRoutingType) Values() []GatewayRoutingType {
+	return []GatewayRoutingType{
+		"unknown_routing_type",
+		"local",
+		"vpc",
+	}
+}
+
+func (enum GatewayRoutingType) MarshalJSON() ([]byte, error) {
+	return []byte(fmt.Sprintf(`"%s"`, enum)), nil
+}
+
+func (enum *GatewayRoutingType) UnmarshalJSON(data []byte) error {
+	tmp := ""
+
+	if err := json.Unmarshal(data, &tmp); err != nil {
+		return err
+	}
+
+	*enum = GatewayRoutingType(GatewayRoutingType(tmp).String())
+	return nil
+}
+
 type GatewayStatus string
 
 const (
@@ -509,6 +548,10 @@ type Gateway struct {
 	// BastionAllowedIPs: ranges of IP addresses allowed to connect to the gateway's SSH bastion.
 	BastionAllowedIPs []scw.IPNet `json:"bastion_allowed_ips"`
 
+	// RoutingType: routing method from resources in the VPC to the gateway.
+	// Default value: unknown_routing_type
+	RoutingType GatewayRoutingType `json:"routing_type"`
+
 	// Zone: zone of the gateway.
 	Zone scw.Zone `json:"zone"`
 }
@@ -630,6 +673,10 @@ type CreateGatewayRequest struct {
 
 	// BastionPort: port of the SSH bastion.
 	BastionPort *uint32 `json:"bastion_port,omitempty"`
+
+	// RoutingType: routing method from resources in the VPC to the gateway.
+	// Default value: unknown_routing_type
+	RoutingType GatewayRoutingType `json:"routing_type"`
 }
 
 // CreateIPRequest: create ip request.
