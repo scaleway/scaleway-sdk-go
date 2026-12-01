@@ -198,45 +198,6 @@ type CreateValueRequest struct {
 	Description string `json:"description"`
 }
 
-// DeleteAllBindingsMatchingSRNRequest: delete all bindings matching srn request.
-type DeleteAllBindingsMatchingSRNRequest struct {
-	// TargetSrn: sRN of the resource for which all bindings should be deleted.
-	TargetSrn string `json:"-"`
-
-	// OrganizationID: ID of the organization.
-	OrganizationID string `json:"-"`
-}
-
-// DeleteAllBindingsMatchingSRNResponse: delete all bindings matching srn response.
-type DeleteAllBindingsMatchingSRNResponse struct {
-	// TotalDeleted: total number of bindings deleted.
-	TotalDeleted uint64 `json:"total_deleted"`
-}
-
-// DeleteAllBindingsMatchingValueRequest: delete all bindings matching value request.
-type DeleteAllBindingsMatchingValueRequest struct {
-	// ValueID: ID of the value for which all bindings should be deleted.
-	ValueID string `json:"-"`
-}
-
-// DeleteAllBindingsMatchingValueResponse: delete all bindings matching value response.
-type DeleteAllBindingsMatchingValueResponse struct {
-	// TotalDeleted: total number of bindings deleted.
-	TotalDeleted uint64 `json:"total_deleted"`
-}
-
-// DeleteAllValuesMatchingKeyRequest: delete all values matching key request.
-type DeleteAllValuesMatchingKeyRequest struct {
-	// KeyID: ID of the key for which to delete all values.
-	KeyID string `json:"-"`
-}
-
-// DeleteAllValuesMatchingKeyResponse: delete all values matching key response.
-type DeleteAllValuesMatchingKeyResponse struct {
-	// TotalDeleted: total number of values deleted.
-	TotalDeleted uint64 `json:"total_deleted"`
-}
-
 // DeleteBindingRequest: delete binding request.
 type DeleteBindingRequest struct {
 	// BindingID: ID of the binding to delete.
@@ -701,28 +662,6 @@ func (s *API) DeleteValue(req *DeleteValueRequest, opts ...scw.RequestOption) er
 	return nil
 }
 
-// Deprecated: DeleteAllValuesMatchingKey: (Deprecated) Delete ALL values associated with a key. Fails if any of these values are currently bound to any resource.
-func (s *API) DeleteAllValuesMatchingKey(req *DeleteAllValuesMatchingKeyRequest, opts ...scw.RequestOption) (*DeleteAllValuesMatchingKeyResponse, error) {
-	var err error
-
-	query := url.Values{}
-	parameter.AddToQuery(query, "key_id", req.KeyID)
-
-	scwReq := &scw.ScalewayRequest{
-		Method: "DELETE",
-		Path:   "/annotations/v1/values/delete-all-matching-key",
-		Query:  query,
-	}
-
-	var resp DeleteAllValuesMatchingKeyResponse
-
-	err = s.client.Do(scwReq, &resp, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &resp, nil
-}
-
 // ListAllKeysAndValues: List all keys and values for an organization, sorted alphabetically by key name and value name.
 func (s *API) ListAllKeysAndValues(req *ListAllKeysAndValuesRequest, opts ...scw.RequestOption) (*ListAllKeysAndValuesResponse, error) {
 	var err error
@@ -827,54 +766,4 @@ func (s *API) DeleteBinding(req *DeleteBindingRequest, opts ...scw.RequestOption
 		return err
 	}
 	return nil
-}
-
-// Deprecated: DeleteAllBindingsMatchingValue: (Deprecated) Delete ALL bindings associated with a value.
-func (s *API) DeleteAllBindingsMatchingValue(req *DeleteAllBindingsMatchingValueRequest, opts ...scw.RequestOption) (*DeleteAllBindingsMatchingValueResponse, error) {
-	var err error
-
-	query := url.Values{}
-	parameter.AddToQuery(query, "value_id", req.ValueID)
-
-	scwReq := &scw.ScalewayRequest{
-		Method: "DELETE",
-		Path:   "/annotations/v1/bindings/delete-all-matching-value",
-		Query:  query,
-	}
-
-	var resp DeleteAllBindingsMatchingValueResponse
-
-	err = s.client.Do(scwReq, &resp, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &resp, nil
-}
-
-// Deprecated: DeleteAllBindingsMatchingSRN: (Deprecated) Delete ALL bindings associated with a Scaleway Resource Name.
-func (s *API) DeleteAllBindingsMatchingSRN(req *DeleteAllBindingsMatchingSRNRequest, opts ...scw.RequestOption) (*DeleteAllBindingsMatchingSRNResponse, error) {
-	var err error
-
-	if req.OrganizationID == "" {
-		defaultOrganizationID, _ := s.client.GetDefaultOrganizationID()
-		req.OrganizationID = defaultOrganizationID
-	}
-
-	query := url.Values{}
-	parameter.AddToQuery(query, "target_srn", req.TargetSrn)
-	parameter.AddToQuery(query, "organization_id", req.OrganizationID)
-
-	scwReq := &scw.ScalewayRequest{
-		Method: "DELETE",
-		Path:   "/annotations/v1/bindings/delete-all-matching-srn",
-		Query:  query,
-	}
-
-	var resp DeleteAllBindingsMatchingSRNResponse
-
-	err = s.client.Do(scwReq, &resp, opts...)
-	if err != nil {
-		return nil, err
-	}
-	return &resp, nil
 }
