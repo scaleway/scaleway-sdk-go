@@ -407,7 +407,7 @@ func TestSetInsecureModeRateLimitTransport(t *testing.T) {
 	setInsecureMode(httpClient)
 
 	// A request must succeed despite the self-signed cert
-	req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, server.URL, nil)
+	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, server.URL, nil)
 	testhelpers.AssertNoError(t, err)
 
 	resp, err := httpClient.Do(req)
@@ -583,7 +583,7 @@ func TestRateLimit(t *testing.T) {
 			tp.MaxRetries = c.maxRetries
 
 			req, err := http.NewRequestWithContext(
-				context.Background(), http.MethodPost, server.URL, bytes.NewBufferString("{}"),
+				t.Context(), http.MethodPost, server.URL, bytes.NewBufferString("{}"),
 			)
 			testhelpers.AssertNoError(t, err)
 
