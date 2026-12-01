@@ -1443,7 +1443,7 @@ type DNSStage struct {
 	// Precisely one of TLSStageID, CacheStageID, BackendStageID must be set.
 	BackendStageID *string `json:"backend_stage_id,omitempty"`
 
-	// WildcardDomain: support of wildcard (subdomains) for the given domain (a wildcard certificate is required to make it work).
+	// WildcardDomain: support of wildcard (subdomains) for the given domain (a wildcard certificate is required to make it work). Requires a Professional plan or above.
 	WildcardDomain bool `json:"wildcard_domain"`
 
 	// FullPrivate: fully Qualified Domain Names are accessible exclusively within the VPC.
@@ -1898,7 +1898,7 @@ type CreateDNSStageRequest struct {
 	// Precisely one of TLSStageID, CacheStageID, BackendStageID must be set.
 	BackendStageID *string `json:"backend_stage_id,omitempty"`
 
-	// WildcardDomain: support of wildcard (subdomains) for the given domain (a wildcard certificate is required to make it work).
+	// WildcardDomain: support of wildcard (subdomains) for the given domain (a wildcard certificate is required to make it work). Requires a Professional plan or above.
 	WildcardDomain *bool `json:"wildcard_domain,omitempty"`
 
 	// FullPrivate: when true, Fully Qualified Domain Names are accessible exclusively within the VPC.
@@ -2966,7 +2966,7 @@ type UpdateDNSStageRequest struct {
 	// Precisely one of TLSStageID, CacheStageID, BackendStageID must be set.
 	BackendStageID *string `json:"backend_stage_id,omitempty"`
 
-	// WildcardDomain: support of wildcard (subdomains) for the given domain (a wildcard certificate is required to make it work).
+	// WildcardDomain: support of wildcard (subdomains) for the given domain (a wildcard certificate is required to make it work). Requires a Professional plan or above.
 	WildcardDomain *bool `json:"wildcard_domain,omitempty"`
 
 	// FullPrivate: when true, Fully Qualified Domain Names are accessible exclusively within the VPC.
