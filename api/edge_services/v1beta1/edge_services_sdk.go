@@ -1018,6 +1018,47 @@ func (enum *RuleHTTPMatchPathFilterPathFilterType) UnmarshalJSON(data []byte) er
 	return nil
 }
 
+type ScalewayLBBackendConfigHealthCheckMode string
+
+const (
+	ScalewayLBBackendConfigHealthCheckModeUnknownHealthcheck = ScalewayLBBackendConfigHealthCheckMode("unknown_healthcheck")
+	// TCP health check mode (default). Health checks establish a TCP connection to the Load Balancer to determine whether it is reachable.
+	ScalewayLBBackendConfigHealthCheckModeTCP = ScalewayLBBackendConfigHealthCheckMode("tcp")
+	// HTTP health check mode. Health checks send an HTTP request to the Load Balancer to determine whether it is reachable.
+	ScalewayLBBackendConfigHealthCheckModeHTTP = ScalewayLBBackendConfigHealthCheckMode("http")
+)
+
+func (enum ScalewayLBBackendConfigHealthCheckMode) String() string {
+	if enum == "" {
+		// return default value if empty
+		return string(ScalewayLBBackendConfigHealthCheckModeUnknownHealthcheck)
+	}
+	return string(enum)
+}
+
+func (enum ScalewayLBBackendConfigHealthCheckMode) Values() []ScalewayLBBackendConfigHealthCheckMode {
+	return []ScalewayLBBackendConfigHealthCheckMode{
+		"unknown_healthcheck",
+		"tcp",
+		"http",
+	}
+}
+
+func (enum ScalewayLBBackendConfigHealthCheckMode) MarshalJSON() ([]byte, error) {
+	return []byte(fmt.Sprintf(`"%s"`, enum)), nil
+}
+
+func (enum *ScalewayLBBackendConfigHealthCheckMode) UnmarshalJSON(data []byte) error {
+	tmp := ""
+
+	if err := json.Unmarshal(data, &tmp); err != nil {
+		return err
+	}
+
+	*enum = ScalewayLBBackendConfigHealthCheckMode(ScalewayLBBackendConfigHealthCheckMode(tmp).String())
+	return nil
+}
+
 type SearchBackendStagesRequestOrderBy string
 
 const (
@@ -1258,6 +1299,10 @@ type RuleHTTPMatchPathFilter struct {
 type ScalewayLBBackendConfig struct {
 	// LBs: load Balancer information.
 	LBs []*ScalewayLB `json:"lbs"`
+
+	// HealthCheckMode: health check mode used to probe the Load Balancer to determine whether it is reachable (`tcp` or `http`). By default (`tcp`), health checks establish a TCP connection to the Load Balancer. In `http` mode, health checks send an HTTP request to the Load Balancer.
+	// Default value: unknown_healthcheck
+	HealthCheckMode ScalewayLBBackendConfigHealthCheckMode `json:"health_check_mode"`
 }
 
 // ScalewayS3BackendConfig: scaleway s3 backend config.
