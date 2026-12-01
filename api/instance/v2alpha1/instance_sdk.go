@@ -2134,6 +2134,13 @@ type ServerFilesystem struct {
 	Status ServerFilesystemStatus `json:"status"`
 }
 
+// ServerMaintenanceInfo: server maintenance info.
+type ServerMaintenanceInfo struct {
+	Description string `json:"description"`
+
+	PlannedStartAt *time.Time `json:"planned_start_at"`
+}
+
 // ServerPrivateNetworkInterface: server private network interface.
 type ServerPrivateNetworkInterface struct {
 	ID string `json:"id"`
@@ -3718,6 +3725,9 @@ type Server struct {
 
 	// RuntimeInfo: runtime information of this server, only available only when it is running.
 	RuntimeInfo *ServerRuntimeInfo `json:"runtime_info"`
+
+	// MaintenanceInfo: maintenance information of this server, only available when there is a planned maintenance on this server.
+	MaintenanceInfo *ServerMaintenanceInfo `json:"maintenance_info"`
 }
 
 // SetSecurityGroupRulesRequest: set security group rules request.
