@@ -1003,15 +1003,22 @@ type Plan struct {
 	MonthlyPrice uint32 `json:"monthly_price"`
 }
 
-// Product: product.
+// Product: Scaleway product that sends metrics and/or logs to Cockpit.
 type Product struct {
+	// Name: name of the product.
 	Name string `json:"name"`
 
+	// DisplayName: display name of the product.
 	DisplayName string `json:"display_name"`
 
+	// FamilyName: name of the family the product belongs to.
 	FamilyName string `json:"family_name"`
 
+	// ResourceTypes: list of resource types of the product in Mimir/Loki.
 	ResourceTypes []string `json:"resource_types"`
+
+	// AvailableMetrics: list of available_metrics for this product.
+	AvailableMetrics []string `json:"available_metrics"`
 }
 
 // Token: Token.
@@ -1471,10 +1478,12 @@ func (r *ListPlansResponse) UnsafeAppend(res any) (uint64, error) {
 	return uint64(len(results.Plans)), nil
 }
 
-// ListProductsResponse: list products response.
+// ListProductsResponse: Response returned when listing Scaleway products.
 type ListProductsResponse struct {
+	// ProductsList: list of Scaleway products that send metrics and/or logs to Cockpit.
 	ProductsList []*Product `json:"products_list"`
 
+	// TotalCount: total count of products matching the request.
 	TotalCount uint64 `json:"total_count"`
 }
 
@@ -2971,6 +2980,7 @@ func (s *RegionalAPI) DeleteToken(req *RegionalAPIDeleteTokenRequest, opts ...sc
 
 // ListProducts: List all Scaleway products that send metrics and/or logs to Cockpit.
 // Note that all of those products send at least metrics, but only a subset send logs to Cockpit.
+// The response also returns the list of metric names available for each product.
 // For more information, see https://www.scaleway.com/en/docs/cockpit/reference-content/cockpit-product-integration/.
 func (s *RegionalAPI) ListProducts(req *RegionalAPIListProductsRequest, opts ...scw.RequestOption) (*ListProductsResponse, error) {
 	var err error
