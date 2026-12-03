@@ -769,6 +769,9 @@ type InvoiceLine struct {
 	// OrganizationName: organization name of the consumer for this line.
 	OrganizationName string `json:"organization_name"`
 
+	// ExternalIDentifier: external identifier of the consumer for this line.
+	ExternalIDentifier string `json:"external_identifier"`
+
 	// ProjectID: project ID of the line.
 	ProjectID string `json:"project_id"`
 
