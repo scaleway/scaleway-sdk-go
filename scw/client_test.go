@@ -728,8 +728,8 @@ func TestGetRateLimitHeader(t *testing.T) {
 func TestRateLimitStateUpdate(t *testing.T) {
 	t.Run("exhausted remaining waits until reset", func(t *testing.T) {
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			w.Header().Set("RateLimit-Remaining", "0")
-			w.Header().Set("RateLimit-Reset", "2")
+			w.Header().Set("Ratelimit-Remaining", "0")
+			w.Header().Set("Ratelimit-Reset", "2")
 			w.WriteHeader(http.StatusOK)
 		}))
 		defer server.Close()
@@ -774,8 +774,8 @@ func TestRateLimitStateUpdate(t *testing.T) {
 
 	t.Run("standard name wins over legacy X- variant", func(t *testing.T) {
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			w.Header().Set("RateLimit-Remaining", "0")
-			w.Header().Set("RateLimit-Reset", "30")
+			w.Header().Set("Ratelimit-Remaining", "0")
+			w.Header().Set("Ratelimit-Reset", "30")
 			w.Header().Set("X-Ratelimit-Remaining", "49")
 			w.Header().Set("X-Ratelimit-Reset", "2")
 			w.WriteHeader(http.StatusOK)
@@ -799,8 +799,8 @@ func TestRateLimitStateUpdate(t *testing.T) {
 
 	t.Run("malformed values are skipped, not zero-filled", func(t *testing.T) {
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			w.Header().Set("RateLimit-Remaining", "abc")
-			w.Header().Set("RateLimit-Reset", "60")
+			w.Header().Set("Ratelimit-Remaining", "abc")
+			w.Header().Set("Ratelimit-Reset", "60")
 			w.WriteHeader(http.StatusOK)
 		}))
 		defer server.Close()
