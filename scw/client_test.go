@@ -461,16 +461,16 @@ func TestRateLimit(t *testing.T) {
 		expectedHitCount int32
 	}{
 		{
-			name: "basic 200 with rate-limit headers",
+			name: "basic 200 with standard RateLimit-* headers",
 			responses: []rateLimitResponse{
 				{
 					code:    http.StatusOK,
-					headers: http.Header{"X-Ratelimit-Limit": {"50, 50;w=1"}, "X-Ratelimit-Remaining": {"49"}, "X-Ratelimit-Reset": {"2"}},
+					headers: http.Header{"RateLimit-Limit": {"50, 50;w=60"}, "RateLimit-Remaining": {"49"}, "RateLimit-Reset": {"2"}},
 				},
 			},
 			maxRetries:       1,
 			expectedStatus:   "200 OK",
-			expectedHeader:   http.Header{"X-Ratelimit-Limit": {"50, 50;w=1"}, "X-Ratelimit-Remaining": {"49"}, "X-Ratelimit-Reset": {"2"}},
+			expectedHeader:   http.Header{"Ratelimit-Limit": {"50, 50;w=60"}, "Ratelimit-Remaining": {"49"}, "Ratelimit-Reset": {"2"}},
 			expectedHitCount: 1,
 		},
 		{
@@ -478,16 +478,16 @@ func TestRateLimit(t *testing.T) {
 			responses: []rateLimitResponse{
 				{
 					code:    http.StatusTooManyRequests,
-					headers: http.Header{"X-Ratelimit-Remaining": {"0"}, "X-Ratelimit-Reset": {"0"}, "Retry-After": {"0"}},
+					headers: http.Header{"RateLimit-Remaining": {"0"}, "RateLimit-Reset": {"0"}, "Retry-After": {"0"}},
 				},
 				{
 					code:    http.StatusOK,
-					headers: http.Header{"X-Ratelimit-Remaining": {"49"}, "X-Ratelimit-Reset": {"2"}},
+					headers: http.Header{"RateLimit-Remaining": {"49"}, "RateLimit-Reset": {"2"}},
 				},
 			},
 			maxRetries:       1,
 			expectedStatus:   "200 OK",
-			expectedHeader:   http.Header{"X-Ratelimit-Remaining": {"49"}, "X-Ratelimit-Reset": {"2"}},
+			expectedHeader:   http.Header{"Ratelimit-Remaining": {"49"}, "Ratelimit-Reset": {"2"}},
 			expectedHitCount: 2,
 		},
 		{
@@ -495,16 +495,33 @@ func TestRateLimit(t *testing.T) {
 			responses: []rateLimitResponse{
 				{
 					code:    http.StatusTooManyRequests,
-					headers: http.Header{"X-Ratelimit-Remaining": {"0"}, "X-Ratelimit-Reset": {"2"}},
+					headers: http.Header{},
 				},
 				{
 					code:    http.StatusOK,
-					headers: http.Header{"X-Ratelimit-Remaining": {"49"}, "X-Ratelimit-Reset": {"2"}},
+					headers: http.Header{"RateLimit-Remaining": {"49"}, "RateLimit-Reset": {"2"}},
 				},
 			},
 			maxRetries:       1,
 			expectedStatus:   "200 OK",
-			expectedHeader:   http.Header{"X-Ratelimit-Remaining": {"49"}, "X-Ratelimit-Reset": {"2"}},
+			expectedHeader:   http.Header{"Ratelimit-Remaining": {"49"}, "Ratelimit-Reset": {"2"}},
+			expectedHitCount: 2,
+		},
+		{
+			name: "429 without Retry-After honors RateLimit-Reset",
+			responses: []rateLimitResponse{
+				{
+					code:    http.StatusTooManyRequests,
+					headers: http.Header{"RateLimit-Remaining": {"0"}, "RateLimit-Reset": {"2"}},
+				},
+				{
+					code:    http.StatusOK,
+					headers: http.Header{"RateLimit-Remaining": {"49"}, "RateLimit-Reset": {"2"}},
+				},
+			},
+			maxRetries:       1,
+			expectedStatus:   "200 OK",
+			expectedHeader:   http.Header{"Ratelimit-Remaining": {"49"}, "Ratelimit-Reset": {"2"}},
 			expectedHitCount: 2,
 		},
 		{
@@ -632,10 +649,9 @@ func TestClampRetryAfterSeconds(t *testing.T) {
 	}
 }
 
-// TestParseRateLimitHeaders verifies paired parsing of Scaleway's X-Ratelimit-*
-// values, including the IETF draft list format (one entry per limit bucket in
-// each field) and malformed input. Buckets are paired positionally so an
-// exhausted bucket gets its own reset time, not another bucket's.
+// TestParseRateLimitHeaders verifies parsing of the RateLimit-Remaining and
+// RateLimit-Reset values. Missing or malformed values make the whole pair
+// invalid (ok=false).
 func TestParseRateLimitHeaders(t *testing.T) {
 	cases := []struct {
 		name          string
@@ -645,18 +661,16 @@ func TestParseRateLimitHeaders(t *testing.T) {
 		expectedReset int
 		ok            bool
 	}{
-		{name: "single pair", remaining: "49", reset: "2", expectedRem: 49, expectedReset: 0, ok: true},
-		{name: "single pair with parameters", remaining: "49;w=60", reset: "2;w=60", expectedRem: 49, expectedReset: 0, ok: true},
-		{name: "exhausted bucket paired with its own reset", remaining: "0, 49", reset: "3600, 2", expectedRem: 0, expectedReset: 3600, ok: true},
-		{name: "latest reset wins among exhausted buckets", remaining: "0, 0", reset: "2, 3600", expectedRem: 0, expectedReset: 3600, ok: true},
-		{name: "no exhausted bucket ignores resets", remaining: "49, 3", reset: "3600, 2", expectedRem: 3, expectedReset: 0, ok: true},
-		{name: "unequal lengths pair up to the shortest (1)", remaining: "0, 1", reset: "5", expectedRem: 0, expectedReset: 5, ok: true},
-		{name: "unequal lengths pair up to the shortest (2)", remaining: "1, 0", reset: "5", expectedRem: 1, expectedReset: 0, ok: true},
-		{name: "garbage mixed with a value", remaining: "abc, 7", reset: "5, 3", expectedRem: 7, expectedReset: 0, ok: true},
-		{name: "half-parsed pair is rejected", remaining: "0", reset: "abc", expectedRem: 0, expectedReset: 0, ok: false},
+		{name: "single pair", remaining: "49", reset: "2", expectedRem: 49, expectedReset: 2, ok: true},
+		{name: "zero remaining", remaining: "0", reset: "3600", expectedRem: 0, expectedReset: 3600, ok: true},
+		{name: "whitespace trimmed", remaining: " 49 ", reset: " 2 ", expectedRem: 49, expectedReset: 2, ok: true},
 		{name: "empty", remaining: "", reset: "", expectedRem: 0, expectedReset: 0, ok: false},
-		{name: "garbage", remaining: "not-a-number", reset: "60", expectedRem: 0, expectedReset: 0, ok: false},
-		{name: "negative rejected", remaining: "-5", reset: "60", expectedRem: 0, expectedReset: 0, ok: false},
+		{name: "missing remaining", remaining: "", reset: "2", expectedRem: 0, expectedReset: 0, ok: false},
+		{name: "missing reset", remaining: "49", reset: "", expectedRem: 0, expectedReset: 0, ok: false},
+		{name: "garbage remaining", remaining: "not-a-number", reset: "60", expectedRem: 0, expectedReset: 0, ok: false},
+		{name: "garbage reset", remaining: "5", reset: "not-a-number", expectedRem: 0, expectedReset: 0, ok: false},
+		{name: "negative remaining rejected", remaining: "-5", reset: "60", expectedRem: 0, expectedReset: 0, ok: false},
+		{name: "negative reset rejected", remaining: "5", reset: "-1", expectedRem: 0, expectedReset: 0, ok: false},
 	}
 
 	for _, c := range cases {
@@ -671,15 +685,51 @@ func TestParseRateLimitHeaders(t *testing.T) {
 	}
 }
 
-// TestRateLimitMultiBucketStateUpdate verifies that list-format
-// X-Ratelimit headers update the shared state with the most restrictive
-// bucket, and that malformed values leave the state untouched instead of
-// zero-filling it with garbage.
-func TestRateLimitMultiBucketStateUpdate(t *testing.T) {
-	t.Run("list values take the most restrictive bucket", func(t *testing.T) {
+// TestGetRateLimitHeader verifies that the standard RateLimit-* header names
+// are preferred, with the legacy "X-" prefixed variants used as a fallback.
+func TestGetRateLimitHeader(t *testing.T) {
+	newHeader := func(pairs [][2]string) http.Header {
+		h := http.Header{}
+		for _, p := range pairs {
+			h.Set(p[0], p[1])
+		}
+		return h
+	}
+
+	cases := []struct {
+		name   string
+		header http.Header
+		key    string
+		want   string
+	}{
+		{name: "standard name preferred", key: "RateLimit-Remaining", header: newHeader([][2]string{
+			{"RateLimit-Remaining", "49"}, {"X-Ratelimit-Remaining", "99"},
+		}), want: "49"},
+		{name: "legacy X- variant fallback", key: "RateLimit-Remaining", header: newHeader([][2]string{
+			{"X-Ratelimit-Remaining", "99"},
+		}), want: "99"},
+		{name: "standard name only", key: "RateLimit-Reset", header: newHeader([][2]string{
+			{"RateLimit-Reset", "2"},
+		}), want: "2"},
+		{name: "missing header", key: "RateLimit-Remaining", header: http.Header{}, want: ""},
+	}
+
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			testhelpers.Equals(t, c.want, getRateLimitHeader(c.header, c.key))
+		})
+	}
+}
+
+// TestRateLimitStateUpdate verifies that the shared state is updated from the
+// standard RateLimit-* headers (with the legacy X- variant as a fallback), and
+// that malformed values leave the state untouched instead of zero-filling it
+// with garbage.
+func TestRateLimitStateUpdate(t *testing.T) {
+	t.Run("exhausted remaining waits until reset", func(t *testing.T) {
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			w.Header().Set("X-Ratelimit-Remaining", "0, 49")
-			w.Header().Set("X-Ratelimit-Reset", "2, 3600")
+			w.Header().Set("RateLimit-Remaining", "0")
+			w.Header().Set("RateLimit-Reset", "2")
 			w.WriteHeader(http.StatusOK)
 		}))
 		defer server.Close()
@@ -696,13 +746,38 @@ func TestRateLimitMultiBucketStateUpdate(t *testing.T) {
 		testhelpers.Equals(t, 0, tp.State.remaining)
 		wait := tp.State.getWaitDuration()
 		testhelpers.Assert(t, wait > 0 && wait <= 2*time.Second,
-			"expected to wait until the exhausted bucket's reset (~2s), got %s", wait)
+			"expected to wait until the window resets (~2s), got %s", wait)
 	})
 
-	t.Run("exhausted bucket waits on its own reset, not the global minimum", func(t *testing.T) {
+	t.Run("legacy X- header names are still honored", func(t *testing.T) {
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			w.Header().Set("X-Ratelimit-Remaining", "0, 49")
-			w.Header().Set("X-Ratelimit-Reset", "3600, 2")
+			w.Header().Set("X-Ratelimit-Remaining", "0")
+			w.Header().Set("X-Ratelimit-Reset", "2")
+			w.WriteHeader(http.StatusOK)
+		}))
+		defer server.Close()
+
+		client := newHTTPClient(nil)
+		tp := client.Transport.(*RateLimitTransport)
+
+		req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, server.URL, nil)
+		testhelpers.AssertNoError(t, err)
+		resp, err := client.Do(req)
+		testhelpers.AssertNoError(t, err)
+		_ = resp.Body.Close()
+
+		testhelpers.Equals(t, 0, tp.State.remaining)
+		wait := tp.State.getWaitDuration()
+		testhelpers.Assert(t, wait > 0 && wait <= 2*time.Second,
+			"expected to wait until the window resets (~2s), got %s", wait)
+	})
+
+	t.Run("standard name wins over legacy X- variant", func(t *testing.T) {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("RateLimit-Remaining", "0")
+			w.Header().Set("RateLimit-Reset", "30")
+			w.Header().Set("X-Ratelimit-Remaining", "49")
+			w.Header().Set("X-Ratelimit-Reset", "2")
 			w.WriteHeader(http.StatusOK)
 		}))
 		defer server.Close()
@@ -719,13 +794,13 @@ func TestRateLimitMultiBucketStateUpdate(t *testing.T) {
 		testhelpers.Equals(t, 0, tp.State.remaining)
 		wait := tp.State.getWaitDuration()
 		testhelpers.Assert(t, wait > 2*time.Second && wait <= maxBackoffSeconds*time.Second,
-			"expected to wait for the exhausted bucket's reset (~%ds), got %s", maxBackoffSeconds, wait)
+			"expected the standard header value to win (~30s), got %s", wait)
 	})
 
 	t.Run("malformed values are skipped, not zero-filled", func(t *testing.T) {
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			w.Header().Set("X-Ratelimit-Remaining", "abc")
-			w.Header().Set("X-Ratelimit-Reset", "60")
+			w.Header().Set("RateLimit-Remaining", "abc")
+			w.Header().Set("RateLimit-Reset", "60")
 			w.WriteHeader(http.StatusOK)
 		}))
 		defer server.Close()

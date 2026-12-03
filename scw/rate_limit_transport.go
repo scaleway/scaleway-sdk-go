@@ -2,7 +2,6 @@ package scw
 
 import (
 	"context"
-	"math"
 	"net/http"
 	"strconv"
 	"strings"
@@ -29,6 +28,11 @@ const (
 	// legitimate rate-limit sequence (5 retries x 30s backoff plus attempt
 	// time, about 3 minutes).
 	defaultClientTimeout = 5 * time.Minute
+)
+
+const (
+	headerRateLimitRemaining = "RateLimit-Remaining"
+	headerRateLimitReset     = "RateLimit-Reset"
 )
 
 // rateLimitState stores the current limit state
@@ -104,8 +108,8 @@ func (t *RateLimitTransport) RoundTrip(req *http.Request) (*http.Response, error
 		}
 
 		remaining, resetSec, ok := parseRateLimitHeaders(
-			resp.Header.Get("X-Ratelimit-Remaining"),
-			resp.Header.Get("X-Ratelimit-Reset"),
+			getRateLimitHeader(resp.Header, headerRateLimitRemaining),
+			getRateLimitHeader(resp.Header, headerRateLimitReset),
 		)
 		if ok {
 			t.State.update(remaining, resetSec)
@@ -126,13 +130,11 @@ func (t *RateLimitTransport) RoundTrip(req *http.Request) (*http.Response, error
 				}
 			}
 
-			// Parse Retry-After: should be an integer according to Scaleway's API.
-			// Defaults to 0 in case of parsing error.
-			// Note: Per RFC 9110, Retry-After may also be an HTTP-date, but we don't
-			// handle that case.
 			retryAfterSec := 0
 			if v, err := strconv.Atoi(resp.Header.Get("Retry-After")); err == nil {
 				retryAfterSec = v
+			} else if ok && resetSec > 0 {
+				retryAfterSec = resetSec
 			}
 			retryAfterSec = clampRetryAfterSeconds(retryAfterSec, retry)
 
@@ -195,46 +197,28 @@ func clampRetryAfterSeconds(retryAfterSec, retry int) int {
 	return min(retryAfterSec, maxBackoffSeconds)
 }
 
-// parseRateLimitHeaders parses paired X-Ratelimit-Remaining and X-Ratelimit-Reset
-// header values.
-// It returns the most restrictive remaining count and the latest reset (in
-// seconds) among exhausted buckets, or ok=false if no pair parses.
-func parseRateLimitHeaders(remainingStr, resetStr string) (remaining, resetSec int, ok bool) {
-	remainingList := strings.Split(remainingStr, ",")
-	resetList := strings.Split(resetStr, ",")
-
-	remaining = math.MaxInt
-	for i, remEntry := range remainingList {
-		if i >= len(resetList) {
-			break
-		}
-
-		rem, remOK := parseRateLimitEntry(remEntry)
-		reset, resetOK := parseRateLimitEntry(resetList[i])
-		if !remOK || !resetOK {
-			continue
-		}
-
-		remaining = min(remaining, rem)
-		if rem == 0 {
-			resetSec = max(resetSec, reset)
-		}
-		ok = true
+// getRateLimitHeader returns the value of the standard RateLimit-* header,
+// falling back to the legacy "X-" prefixed variant.
+func getRateLimitHeader(h http.Header, standardName string) string {
+	if v := h.Get(standardName); v != "" {
+		return v
 	}
 
-	return remaining, resetSec, ok
+	return h.Get("X-" + standardName)
 }
 
-// parseRateLimitEntry parses one comma-list entry of an X-Ratelimit-* header.
-func parseRateLimitEntry(entry string) (int, bool) {
-	if i := strings.IndexByte(entry, ';'); i >= 0 {
-		entry = entry[:i] // strip draft parameters, e.g. ";w=1"
+// parseRateLimitHeaders parses the RateLimit-Remaining and RateLimit-Reset
+// header values.
+func parseRateLimitHeaders(remainingStr, resetStr string) (remaining, resetSec int, ok bool) {
+	remaining, err := strconv.Atoi(strings.TrimSpace(remainingStr))
+	if err != nil || remaining < 0 {
+		return 0, 0, false
 	}
 
-	n, err := strconv.Atoi(strings.TrimSpace(entry))
-	if err != nil || n < 0 {
-		return 0, false
+	resetSec, err = strconv.Atoi(strings.TrimSpace(resetStr))
+	if err != nil || resetSec < 0 {
+		return 0, 0, false
 	}
 
-	return n, true
+	return remaining, resetSec, true
 }
