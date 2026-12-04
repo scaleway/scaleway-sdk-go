@@ -2346,7 +2346,7 @@ type DeleteLBRequest struct {
 	// LBID: ID of the Load Balancer to delete.
 	LBID string `json:"-"`
 
-	// ReleaseIP: defines whether the Load Balancer's flexible IP should be deleted. Set to true to release the flexible IP, or false to keep it available in your account for future Load Balancers.
+	// ReleaseIP: defines whether the Load Balancer's flexible IP should be deleted. Set to true to release the flexible IP, or false to keep it available in your account for future Load Balancers. This flag only works for Flexible IPs; IPAM IPs are only detached regardless.
 	ReleaseIP bool `json:"-"`
 
 	// MigrateFlexipToIpam: if true and one or several ips of the LB are legacy flexible IP, they will be migrated to IPAM, free to use in other Scaleway products.
@@ -3917,7 +3917,7 @@ type ZonedAPIDeleteLBRequest struct {
 	// LBID: ID of the Load Balancer to delete.
 	LBID string `json:"-"`
 
-	// ReleaseIP: defines whether the Load Balancer's flexible IP should be deleted. Set to true to release the flexible IP, or false to keep it available in your account for future Load Balancers.
+	// ReleaseIP: defines whether the Load Balancer's flexible IP should be deleted. Set to true to release the flexible IP, or false to keep it available in your account for future Load Balancers. This flag only works for Flexible IPs; IPAM IPs are only detached regardless.
 	ReleaseIP bool `json:"-"`
 
 	// MigrateFlexipToIpam: if true and one or several ips of the LB are legacy flexible IP, they will be migrated to IPAM, free to use in other Scaleway products.

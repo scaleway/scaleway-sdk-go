@@ -2134,6 +2134,13 @@ type ServerFilesystem struct {
 	Status ServerFilesystemStatus `json:"status"`
 }
 
+// ServerMaintenanceInfo: server maintenance info.
+type ServerMaintenanceInfo struct {
+	Description string `json:"description"`
+
+	PlannedStartAt *time.Time `json:"planned_start_at"`
+}
+
 // ServerPrivateNetworkInterface: server private network interface.
 type ServerPrivateNetworkInterface struct {
 	ID string `json:"id"`
@@ -3075,10 +3082,13 @@ type ListServerCompatibleTypesRequest struct {
 	// Zone: zone to target. If none is passed will use default zone from the config.
 	Zone scw.Zone `json:"-"`
 
+	// ServerID: ID of the server.
 	ServerID string `json:"-"`
 
+	// PageToken: token for pagination.
 	PageToken *string `json:"-"`
 
+	// PageSize: number of server types to return per page.
 	PageSize *uint32 `json:"-"`
 }
 
@@ -3715,6 +3725,9 @@ type Server struct {
 
 	// RuntimeInfo: runtime information of this server, only available only when it is running.
 	RuntimeInfo *ServerRuntimeInfo `json:"runtime_info"`
+
+	// MaintenanceInfo: maintenance information of this server, only available when there is a planned maintenance on this server.
+	MaintenanceInfo *ServerMaintenanceInfo `json:"maintenance_info"`
 }
 
 // SetSecurityGroupRulesRequest: set security group rules request.
@@ -6882,7 +6895,7 @@ func NewVolumeAPI(client *scw.Client) *VolumeAPI {
 }
 
 func (s *VolumeAPI) Zones() []scw.Zone {
-	return []scw.Zone{scw.ZoneFrPar1, scw.ZoneFrPar2, scw.ZoneFrPar3, scw.ZoneNlAms1, scw.ZoneNlAms2, scw.ZoneNlAms3, scw.ZonePlWaw1, scw.ZonePlWaw2, scw.ZonePlWaw3, scw.ZoneItMil1}
+	return []scw.Zone{scw.ZoneFrPar1, scw.ZoneFrPar2, scw.ZoneFrPar3, scw.ZoneNlAms1, scw.ZoneNlAms2, scw.ZoneNlAms3, scw.ZonePlWaw1, scw.ZonePlWaw2, scw.ZonePlWaw3, scw.ZoneItMil1, scw.ZoneItMil2, scw.ZoneItMil3}
 }
 
 // ListVolumeTypes: List all volume types and their technical details.
