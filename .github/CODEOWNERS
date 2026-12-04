@@ -10,7 +10,6 @@
 /api/cockpit/ @scaleway/devtools-dms
 /api/container/ @scaleway/devtools-compute
 /api/dedibox/ @scaleway/devtools-compute-foundation
-/api/documentdb/ @scaleway/devtools-dms
 /api/domain/ @scaleway/devtools-dms
 /api/edge_services @scaleway/devtools-network
 /api/flexibleip/ @scaleway/devtools-network
