@@ -8,6 +8,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/cloudflare/backoff"
 	"github.com/scaleway/scaleway-sdk-go/logger"
 )
 
@@ -94,6 +95,8 @@ func (t *RateLimitTransport) RoundTrip(req *http.Request) (*http.Response, error
 	// Use the caller's context to respect its cancellation
 	parentCtx := req.Context()
 
+	b := backoff.New(maxBackoffSeconds*time.Second, minBackoffSeconds*time.Second)
+
 	for retry := 0; ; retry++ {
 		// Proactive strategy: check if we should wait
 		if wait := t.State.getWaitDuration(); wait > 0 {
@@ -130,18 +133,20 @@ func (t *RateLimitTransport) RoundTrip(req *http.Request) (*http.Response, error
 				}
 			}
 
-			retryAfterSec := 0
-			if v, err := strconv.Atoi(resp.Header.Get("Retry-After")); err == nil {
-				retryAfterSec = v
-			} else if ok && resetSec > 0 {
-				retryAfterSec = resetSec
-			}
-			retryAfterSec = clampRetryAfterSeconds(retryAfterSec, retry)
+			// retryAfterSec := 0
+			// if v, err := strconv.Atoi(resp.Header.Get("Retry-After")); err == nil {
+			// 	retryAfterSec = v
+			// } else if ok && resetSec > 0 {
+			// 	retryAfterSec = resetSec
+			// }
+			// retryAfterSec = clampRetryAfterSeconds(retryAfterSec, retry)
 
 			err = resp.Body.Close()
 			if err != nil {
 				return resp, err
 			}
+
+			retryAfterSec := int(b.Duration().Seconds())
 
 			logger.Debugf(
 				"client: got 429 Too Many Requests, retrying (attempt %d/%d) in %ds\n",
