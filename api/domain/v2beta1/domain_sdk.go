@@ -1884,6 +1884,12 @@ type Contact struct {
 	// ID: the unique identifier of the contact.
 	ID string `json:"id"`
 
+	// OrganizationID: the organization ID associated with the contact.
+	OrganizationID string `json:"organization_id"`
+
+	// ProjectID: the project ID associated with the contact.
+	ProjectID string `json:"project_id"`
+
 	// LegalForm: legal form of the contact (individual, corporate, association, other).
 	// Default value: legal_form_unknown
 	LegalForm ContactLegalForm `json:"legal_form"`

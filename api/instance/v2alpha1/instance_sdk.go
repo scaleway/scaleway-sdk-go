@@ -513,8 +513,6 @@ const (
 	PlacementGroupPolicyTypeLowLatency = PlacementGroupPolicyType("low_latency")
 	// Distributes servers across multiple physical hosts to maximize availability. This policy may be ignored if the constraints cannot be met.
 	PlacementGroupPolicyTypeMaxAvailability = PlacementGroupPolicyType("max_availability")
-	// Distributes servers across multiple physical hosts to maximize availability. Servers will refuse to start if the constraints cannot be met.
-	PlacementGroupPolicyTypeMaxAvailabilityEnforced = PlacementGroupPolicyType("max_availability_enforced")
 )
 
 func (enum PlacementGroupPolicyType) String() string {
@@ -530,7 +528,6 @@ func (enum PlacementGroupPolicyType) Values() []PlacementGroupPolicyType {
 		"unknown_policy_type",
 		"low_latency",
 		"max_availability",
-		"max_availability_enforced",
 	}
 }
 
@@ -1780,12 +1777,7 @@ type PlacementGroup struct {
 	//
 	// With `low_latency`, the members are allocated as close to each other as possible.
 	//
-	// With `max_availability` or `max_availability_enforced`, the members are spread across different physical hosts to maximize availability.
-	// The difference between `max_availability` and `max_availability_enforced` is the behavior when the policy cannot be satisfied:
-	//
-	// - with `max_availability`, the member is allowed to start on a physical node that already holds another member;
-	//
-	// - with `max_availability_enforced`, the member will fail to start after a short amount of time.
+	// With `max_availability`, the members are spread across different physical hosts to maximize availability.
 	// Default value: unknown_policy_type
 	PolicyType PlacementGroupPolicyType `json:"policy_type"`
 
