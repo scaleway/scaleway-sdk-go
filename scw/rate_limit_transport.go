@@ -95,7 +95,10 @@ func (t *RateLimitTransport) RoundTrip(req *http.Request) (*http.Response, error
 	// Use the caller's context to respect its cancellation
 	parentCtx := req.Context()
 
-	b := backoff.New(maxBackoffSeconds*time.Second, minBackoffSeconds*time.Second)
+	b := backoff.NewWithoutJitter(
+		maxBackoffSeconds*time.Second,
+		minBackoffSeconds*time.Second,
+	)
 
 	for retry := 0; ; retry++ {
 		// Proactive strategy: check if we should wait
@@ -133,20 +136,20 @@ func (t *RateLimitTransport) RoundTrip(req *http.Request) (*http.Response, error
 				}
 			}
 
-			// retryAfterSec := 0
-			// if v, err := strconv.Atoi(resp.Header.Get("Retry-After")); err == nil {
-			// 	retryAfterSec = v
-			// } else if ok && resetSec > 0 {
-			// 	retryAfterSec = resetSec
-			// }
-			// retryAfterSec = clampRetryAfterSeconds(retryAfterSec, retry)
+			retryAfterSec := 0
+			if v, err := strconv.Atoi(resp.Header.Get("Retry-After")); err == nil {
+				retryAfterSec = v
+			} else if ok && resetSec > 0 {
+				retryAfterSec = resetSec
+			}
 
 			err = resp.Body.Close()
 			if err != nil {
 				return resp, err
 			}
 
-			retryAfterSec := int(b.Duration().Seconds())
+			retryAfterSec = max(retryAfterSec, int(b.Duration().Seconds()))
+			retryAfterSec = min(retryAfterSec, maxBackoffSeconds)
 
 			logger.Debugf(
 				"client: got 429 Too Many Requests, retrying (attempt %d/%d) in %ds\n",
@@ -186,20 +189,6 @@ func sleepWithContext(ctx context.Context, d time.Duration) error {
 		// Request was cancelled
 		return ctx.Err()
 	}
-}
-
-// clampRetryAfterSeconds returns the number of seconds to actually wait before
-// a 429 retry.
-// - retryAfterSec: the time to wait the server asked for
-// - retry: the current attempt number
-// It guarantees the wait is never too small (hammering) and never too large (a
-// bogus Retry-After: 86400 stalling the whole client).
-func clampRetryAfterSeconds(retryAfterSec, retry int) int {
-	if floor := minBackoffSeconds << min(retry, 5); retryAfterSec < floor {
-		retryAfterSec = floor
-	}
-
-	return min(retryAfterSec, maxBackoffSeconds)
 }
 
 // getRateLimitHeader returns the value of the standard RateLimit-* header,
