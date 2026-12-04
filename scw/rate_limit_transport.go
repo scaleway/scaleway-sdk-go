@@ -148,6 +148,7 @@ func (t *RateLimitTransport) RoundTrip(req *http.Request) (*http.Response, error
 				return resp, err
 			}
 
+			// Clamp "retryAfterSec", which is the retry time
 			retryAfterSec = max(retryAfterSec, int(b.Duration().Seconds()))
 			retryAfterSec = min(retryAfterSec, maxBackoffSeconds)
 
