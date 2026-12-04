@@ -3871,7 +3871,7 @@ func (s *API) GetTrail(req *GetTrailRequest, opts ...scw.RequestOption) (*Trail,
 	return &resp, nil
 }
 
-// UpdateTrail: Update the destination of the trail of a specified Organization. Set the `cockpit` destination to change the `target_project_id` to which Audit Trail events are pushed. An omitted or `null` `cockpit` clears the destination and disables forwarding.
+// UpdateTrail: Update the trail of a specified Organization. Set the `cockpit` destination to change the `target_project_id` to which Audit Trail events are pushed. An omitted or `null` `cockpit` clears the destination and disables forwarding.
 func (s *API) UpdateTrail(req *UpdateTrailRequest, opts ...scw.RequestOption) (*Trail, error) {
 	var err error
 
