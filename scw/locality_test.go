@@ -156,3 +156,19 @@ func TestParseRegion(t *testing.T) {
 		})
 	}
 }
+
+func TestRegionGetZones(t *testing.T) {
+	for _, region := range AllRegions {
+		t.Run(region.String(), func(t *testing.T) {
+			expected := []Zone{}
+			for _, zone := range AllZones {
+				zoneRegion, err := zone.Region()
+				testhelpers.AssertNoError(t, err)
+				if zoneRegion == region {
+					expected = append(expected, zone)
+				}
+			}
+			testhelpers.Equals(t, expected, region.GetZones())
+		})
+	}
+}
