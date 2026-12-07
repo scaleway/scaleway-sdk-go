@@ -732,6 +732,9 @@ type Key struct {
 	// ProjectID: ID of the Project containing the key.
 	ProjectID string `json:"project_id"`
 
+	// OrganizationID: ID of the Organization containing the key.
+	OrganizationID string `json:"organization_id"`
+
 	// Name: name of the key.
 	Name string `json:"name"`
 
