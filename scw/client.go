@@ -79,9 +79,8 @@ func NewClient(opts ...ClientOption) (*Client, error) {
 	if s.httpClient == nil {
 		s.httpClient = newHTTPClient(s.maxRetries)
 	} else if s.maxRetries != nil {
-		logger.Warningf(
-			"client: cannot apply WithMaxRetries with HTTP client of type %T",
-			s.httpClient,
+		return nil, fmt.Errorf(
+			"client: can only use \"WithMaxRetries\" with default SDK HTTP client",
 		)
 	}
 
