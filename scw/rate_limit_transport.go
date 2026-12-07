@@ -95,7 +95,7 @@ func (t *RateLimitTransport) RoundTrip(req *http.Request) (*http.Response, error
 	// Use the caller's context to respect its cancellation
 	parentCtx := req.Context()
 
-	b := backoff.NewWithoutJitter(
+	b := backoff.New(
 		maxBackoffSeconds*time.Second,
 		minBackoffSeconds*time.Second,
 	)
