@@ -358,6 +358,7 @@ const (
 	PublicCatalogProductPropertiesGenerativeAPIsTaskAudioTranscription = PublicCatalogProductPropertiesGenerativeAPIsTask("audio_transcription")
 	PublicCatalogProductPropertiesGenerativeAPIsTaskCode               = PublicCatalogProductPropertiesGenerativeAPIsTask("code")
 	PublicCatalogProductPropertiesGenerativeAPIsTaskOcr                = PublicCatalogProductPropertiesGenerativeAPIsTask("ocr")
+	PublicCatalogProductPropertiesGenerativeAPIsTaskDecision           = PublicCatalogProductPropertiesGenerativeAPIsTask("decision")
 )
 
 func (enum PublicCatalogProductPropertiesGenerativeAPIsTask) String() string {
@@ -377,6 +378,7 @@ func (enum PublicCatalogProductPropertiesGenerativeAPIsTask) Values() []PublicCa
 		"audio_transcription",
 		"code",
 		"ocr",
+		"decision",
 	}
 }
 
