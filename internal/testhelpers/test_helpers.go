@@ -43,11 +43,9 @@ func Equals(tb testing.TB, exp, act any) {
 func HeaderContains(tb testing.TB, exp, act http.Header) {
 	tb.Helper()
 	for k, v := range exp {
-		if !reflect.DeepEqual(act[k], v) {
-			_, file, line, _ := runtime.Caller(1)
-			fmt.Printf("\033[31m%s:%d:\n\n\texp: %#v\n\n\tto contain: %#v\n\n\tfailed for key %#v\033[39m\n\n",
-				filepath.Base(file), line, exp, act, k)
-			tb.FailNow()
-		}
+		Assert(
+			tb, reflect.DeepEqual(act[k], v),
+			fmt.Sprintf("exp: %#v\n\n\tto contain: %#v\n\n\tfailed for key %#v", exp, act, k),
+		)
 	}
 }
