@@ -1184,7 +1184,7 @@ func (s *API) DeleteGroup(req *DeleteGroupRequest, opts ...scw.RequestOption) (*
 	return &resp, nil
 }
 
-// ListLogs: List logs for a specified autoscaling group to view scaling events
+// Deprecated: ListLogs: List logs for a specified autoscaling group to view scaling events
 // and activities.
 func (s *API) ListLogs(req *ListLogsRequest, opts ...scw.RequestOption) (*ListLogsResponse, error) {
 	var err error
