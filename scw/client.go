@@ -75,9 +75,13 @@ func NewClient(opts ...ClientOption) (*Client, error) {
 		return nil, err
 	}
 
+	config := &configHTTP{
+		MaxRetries: s.maxRetries,
+	}
+
 	// dial the API
 	if s.httpClient == nil {
-		s.httpClient = newHTTPClient(s.maxRetries)
+		s.httpClient = newHTTPClient(config)
 	} else if s.maxRetries != nil {
 		return nil, fmt.Errorf(
 			"client: can only use \"WithMaxRetries\" with default SDK HTTP client",
@@ -651,17 +655,22 @@ func newVariableFromType(t any) any {
 	return reflect.New(reflect.Indirect(reflect.ValueOf(t)).Type()).Interface()
 }
 
-func newHTTPClient(maxRetries *int) *http.Client {
+func newHTTPClient(config *configHTTP) *http.Client {
 	base := http.DefaultTransport.(*http.Transport).Clone()
 	base.ResponseHeaderTimeout = responseHeaderTimeout // This one is not set by default
+
+	// To simplify the rest of the code
+	if config == nil {
+		config = &configHTTP{}
+	}
 
 	rlTransport := &RateLimitTransport{
 		Base:       base,
 		State:      &rateLimitState{remaining: 1},
 		MaxRetries: defaultMaxRetries,
 	}
-	if maxRetries != nil {
-		rlTransport.MaxRetries = *maxRetries
+	if config.MaxRetries != nil {
+		rlTransport.MaxRetries = *config.MaxRetries
 	}
 
 	return &http.Client{
@@ -669,6 +678,10 @@ func newHTTPClient(maxRetries *int) *http.Client {
 		Timeout:   defaultClientTimeout,
 		Transport: rlTransport,
 	}
+}
+
+type configHTTP struct {
+	MaxRetries *int
 }
 
 func setInsecureMode(c httpClient) {
