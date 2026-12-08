@@ -407,15 +407,15 @@ func TestSetInsecureModeRateLimitTransport(t *testing.T) {
 	}))
 	defer server.Close()
 
-	// Build the SDK HTTP client and enable insecure mode
-	httpClient := newHTTPClient(nil)
-	setInsecureMode(httpClient)
+	// Build the SDK client and enable insecure mode
+	client, err := NewClient(WithInsecure())
+	testhelpers.AssertNoError(t, err)
 
 	// A request must succeed despite the self-signed cert
 	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, server.URL, nil)
 	testhelpers.AssertNoError(t, err)
 
-	resp, err := httpClient.Do(req)
+	resp, err := client.httpClient.Do(req)
 	testhelpers.AssertNoError(t, err)
 	testhelpers.Equals(t, http.StatusOK, resp.StatusCode)
 	_ = resp.Body.Close()
@@ -600,9 +600,8 @@ func TestRateLimit(t *testing.T) {
 			}))
 			defer server.Close()
 
-			client := newHTTPClient(nil)
-			tp := client.Transport.(*RateLimitTransport)
-			tp.MaxRetries = c.maxRetries
+			client, err := NewClient(WithMaxRetries(c.maxRetries))
+			testhelpers.AssertNoError(t, err)
 
 			req, err := http.NewRequestWithContext(
 				t.Context(), http.MethodPost, server.URL, bytes.NewBufferString("{}"),
@@ -611,7 +610,7 @@ func TestRateLimit(t *testing.T) {
 
 			req.Header.Set("Content-Type", "application/json; charset=UTF-8")
 
-			resp, err := client.Do(req)
+			resp, err := client.httpClient.Do(req)
 			testhelpers.AssertNoError(t, err)
 
 			defer func() {
@@ -713,12 +712,14 @@ func TestRateLimitStateUpdate(t *testing.T) {
 		}))
 		defer server.Close()
 
-		client := newHTTPClient(nil)
-		tp := client.Transport.(*RateLimitTransport)
+		client, err := NewClient()
+		testhelpers.AssertNoError(t, err)
+
+		tp := client.httpClient.(*http.Client).Transport.(*RateLimitTransport)
 
 		req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, server.URL, nil)
 		testhelpers.AssertNoError(t, err)
-		resp, err := client.Do(req)
+		resp, err := client.httpClient.Do(req)
 		testhelpers.AssertNoError(t, err)
 		_ = resp.Body.Close()
 
@@ -736,12 +737,14 @@ func TestRateLimitStateUpdate(t *testing.T) {
 		}))
 		defer server.Close()
 
-		client := newHTTPClient(nil)
-		tp := client.Transport.(*RateLimitTransport)
+		client, err := NewClient()
+		testhelpers.AssertNoError(t, err)
+
+		tp := client.httpClient.(*http.Client).Transport.(*RateLimitTransport)
 
 		req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, server.URL, nil)
 		testhelpers.AssertNoError(t, err)
-		resp, err := client.Do(req)
+		resp, err := client.httpClient.Do(req)
 		testhelpers.AssertNoError(t, err)
 		_ = resp.Body.Close()
 
@@ -761,12 +764,14 @@ func TestRateLimitStateUpdate(t *testing.T) {
 		}))
 		defer server.Close()
 
-		client := newHTTPClient(nil)
-		tp := client.Transport.(*RateLimitTransport)
+		client, err := NewClient()
+		testhelpers.AssertNoError(t, err)
+
+		tp := client.httpClient.(*http.Client).Transport.(*RateLimitTransport)
 
 		req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, server.URL, nil)
 		testhelpers.AssertNoError(t, err)
-		resp, err := client.Do(req)
+		resp, err := client.httpClient.Do(req)
 		testhelpers.AssertNoError(t, err)
 		_ = resp.Body.Close()
 
@@ -784,12 +789,14 @@ func TestRateLimitStateUpdate(t *testing.T) {
 		}))
 		defer server.Close()
 
-		client := newHTTPClient(nil)
-		tp := client.Transport.(*RateLimitTransport)
+		client, err := NewClient()
+		testhelpers.AssertNoError(t, err)
+
+		tp := client.httpClient.(*http.Client).Transport.(*RateLimitTransport)
 
 		req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, server.URL, nil)
 		testhelpers.AssertNoError(t, err)
-		resp, err := client.Do(req)
+		resp, err := client.httpClient.Do(req)
 		testhelpers.AssertNoError(t, err)
 		_ = resp.Body.Close()
 
@@ -811,10 +818,11 @@ func TestRateLimitContextCancelsRetryWait(t *testing.T) {
 	}))
 	defer server.Close()
 
-	client := newHTTPClient(nil)
-	testhelpers.Equals(t, defaultClientTimeout, client.Timeout)
-	tp := client.Transport.(*RateLimitTransport)
-	tp.MaxRetries = 5
+	client, err := NewClient(WithMaxRetries(5))
+	testhelpers.AssertNoError(t, err)
+
+	httpClient := client.httpClient.(*http.Client)
+	testhelpers.Equals(t, defaultClientTimeout, httpClient.Timeout)
 
 	ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
 	defer cancel()
@@ -823,7 +831,7 @@ func TestRateLimitContextCancelsRetryWait(t *testing.T) {
 	testhelpers.AssertNoError(t, err)
 
 	start := time.Now()
-	resp, err := client.Do(req)
+	resp, err := client.httpClient.Do(req)
 	if resp != nil {
 		_ = resp.Body.Close()
 	}
@@ -862,9 +870,8 @@ func TestRateLimitNonReplayableBody(t *testing.T) {
 	}))
 	defer server.Close()
 
-	client := newHTTPClient(nil)
-	tp := client.Transport.(*RateLimitTransport)
-	tp.MaxRetries = 1
+	client, err := NewClient(WithMaxRetries(1))
+	testhelpers.AssertNoError(t, err)
 
 	// io.NopCloser wraps a *bytes.Reader so that http.NewRequestWithContext
 	// cannot detect it as one of the known replayable types and therefore
@@ -877,7 +884,7 @@ func TestRateLimitNonReplayableBody(t *testing.T) {
 	testhelpers.AssertNoError(t, err)
 	req.Header.Set("Content-Type", "application/json; charset=UTF-8")
 
-	resp, err := client.Do(req)
+	resp, err := client.httpClient.Do(req)
 	testhelpers.AssertNoError(t, err)
 
 	// The body is not safely replayable (GetBody == nil), so the transport must
