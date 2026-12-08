@@ -40,7 +40,7 @@ func Equals(tb testing.TB, exp, act any) {
 }
 
 // HeaderContains fails if exp is not a subset of act
-func HeaderContains(tb testing.TB, exp, act http.Header) {
+func HeaderContains(tb testing.TB, expected, actual http.Header) {
 	tb.Helper()
 	for k, v := range exp {
 		Assert(
