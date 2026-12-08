@@ -42,10 +42,10 @@ func Equals(tb testing.TB, exp, act any) {
 // HeaderContains fails if exp is not a subset of act
 func HeaderContains(tb testing.TB, expected, actual http.Header) {
 	tb.Helper()
-	for k, v := range exp {
+	for k, v := range expected {
 		Assert(
-			tb, reflect.DeepEqual(act[k], v),
-			fmt.Sprintf("exp: %#v\n\n\tto contain: %#v\n\n\tfailed for key %#v", exp, act, k),
+			tb, reflect.DeepEqual(actual[k], v),
+			fmt.Sprintf("exp: %#v\n\n\tto contain: %#v\n\n\tfailed for key %#v", expected, actual, k),
 		)
 	}
 }
