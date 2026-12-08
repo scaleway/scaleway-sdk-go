@@ -256,20 +256,7 @@ func TestNewClientWithOptions(t *testing.T) {
 		testhelpers.Equals(t, auth.NewToken(testAccessKey, testSecretKey), client.auth)
 		testhelpers.Equals(t, testAPIURL, client.apiURL)
 
-		var tlsConfig *tls.Config
-		switch t := client.httpClient.(*http.Client).Transport.(type) {
-		case *http.Transport:
-			tlsConfig = t.TLSClientConfig
-		case *RateLimitTransport:
-			tlsConfig = t.Base.(*http.Transport).TLSClientConfig
-		case *requestLoggerTransport:
-			switch rt := t.rt.(type) {
-			case *http.Transport:
-				tlsConfig = rt.TLSClientConfig
-			case *RateLimitTransport:
-				tlsConfig = rt.Base.(*http.Transport).TLSClientConfig
-			}
-		}
+		tlsConfig := extractTLSConfig(client)
 
 		testhelpers.Assert(t, tlsConfig != nil, "TLSClientConfig must be not nil")
 		testhelpers.Equals(t, testInsecure, tlsConfig.InsecureSkipVerify)
@@ -308,6 +295,24 @@ func TestNewClientWithOptions(t *testing.T) {
 		testhelpers.Equals(t, testAccessKey, accessKey)
 		testhelpers.Assert(t, exist, "accessKey must exist")
 	})
+}
+
+func extractTLSConfig(client *Client) (tlsConfig *tls.Config) {
+	switch t := client.httpClient.(*http.Client).Transport.(type) {
+	case *http.Transport:
+		tlsConfig = t.TLSClientConfig
+	case *RateLimitTransport:
+		tlsConfig = t.Base.(*http.Transport).TLSClientConfig
+	case *requestLoggerTransport:
+		switch rt := t.rt.(type) {
+		case *http.Transport:
+			tlsConfig = rt.TLSClientConfig
+		case *RateLimitTransport:
+			tlsConfig = rt.Base.(*http.Transport).TLSClientConfig
+		}
+	}
+
+	return
 }
 
 type fakeHTTPClient struct{}
