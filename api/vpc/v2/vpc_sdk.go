@@ -419,6 +419,7 @@ const (
 	RouteTypeCustom           = RouteType("custom")
 	RouteTypeInterlink        = RouteType("interlink")
 	RouteTypeS2sVpn           = RouteType("s2s_vpn")
+	RouteTypePgwyVpc          = RouteType("pgwy_vpc")
 )
 
 func (enum RouteType) String() string {
@@ -437,6 +438,7 @@ func (enum RouteType) Values() []RouteType {
 		"custom",
 		"interlink",
 		"s2s_vpn",
+		"pgwy_vpc",
 	}
 }
 
