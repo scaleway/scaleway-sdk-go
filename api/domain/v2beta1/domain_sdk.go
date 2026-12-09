@@ -46,6 +46,51 @@ var (
 	_ = namegenerator.GetRandomName
 )
 
+type ContactCheckState string
+
+const (
+	// The compatibility is unknown.
+	ContactCheckStateUnknownContactCheckState = ContactCheckState("unknown_contact_check_state")
+	// The contact is compatible.
+	ContactCheckStateCompatible = ContactCheckState("compatible")
+	// The contact is missing TLD-specific parameters.
+	ContactCheckStateMissingParameters = ContactCheckState("missing_parameters")
+	// The contact does not meet the eligibility rules.
+	ContactCheckStateIncompatible = ContactCheckState("incompatible")
+)
+
+func (enum ContactCheckState) String() string {
+	if enum == "" {
+		// return default value if empty
+		return string(ContactCheckStateUnknownContactCheckState)
+	}
+	return string(enum)
+}
+
+func (enum ContactCheckState) Values() []ContactCheckState {
+	return []ContactCheckState{
+		"unknown_contact_check_state",
+		"compatible",
+		"missing_parameters",
+		"incompatible",
+	}
+}
+
+func (enum ContactCheckState) MarshalJSON() ([]byte, error) {
+	return []byte(fmt.Sprintf(`"%s"`, enum)), nil
+}
+
+func (enum *ContactCheckState) UnmarshalJSON(data []byte) error {
+	tmp := ""
+
+	if err := json.Unmarshal(data, &tmp); err != nil {
+		return err
+	}
+
+	*enum = ContactCheckState(ContactCheckState(tmp).String())
+	return nil
+}
+
 type ContactEmailStatus string
 
 const (
@@ -831,6 +876,10 @@ const (
 	ListContactsRequestOrderByEmailAsc = ListContactsRequestOrderBy("email_asc")
 	// Order by email (descending).
 	ListContactsRequestOrderByEmailDesc = ListContactsRequestOrderBy("email_desc")
+	// Order by number of linked domains (ascending).
+	ListContactsRequestOrderByDomainsCountAsc = ListContactsRequestOrderBy("domains_count_asc")
+	// Order by number of linked domains (descending).
+	ListContactsRequestOrderByDomainsCountDesc = ListContactsRequestOrderBy("domains_count_desc")
 )
 
 func (enum ListContactsRequestOrderBy) String() string {
@@ -847,6 +896,8 @@ func (enum ListContactsRequestOrderBy) Values() []ListContactsRequestOrderBy {
 		"created_at_desc",
 		"email_asc",
 		"email_desc",
+		"domains_count_asc",
+		"domains_count_desc",
 	}
 }
 
@@ -1824,6 +1875,25 @@ type TldOffer struct {
 	Price *scw.Money `json:"price"`
 }
 
+// CheckContactsCompatibilityResponseContactCheckFinding: check contacts compatibility response contact check finding.
+type CheckContactsCompatibilityResponseContactCheckFinding struct {
+	// Rule: name of the evaluated rule.
+	Rule string `json:"rule"`
+
+	// Tld: tLD the rule applies to.
+	Tld string `json:"tld"`
+
+	// State: state of the finding.
+	// Default value: unknown_contact_check_state
+	State ContactCheckState `json:"state"`
+
+	// MissingField: name of the missing contact field (e.g. extension_it.pin).
+	MissingField string `json:"missing_field"`
+
+	// HelpMessage: message helping the user fix the incompatibility or provide the missing information.
+	HelpMessage string `json:"help_message"`
+}
+
 // DSRecord: ds record.
 type DSRecord struct {
 	// KeyID: the key tag of the DS record.
@@ -2113,9 +2183,18 @@ type NewContact struct {
 
 // CheckContactsCompatibilityResponseContactCheckResult: check contacts compatibility response contact check result.
 type CheckContactsCompatibilityResponseContactCheckResult struct {
+	// Compatible: indicates whether the contact is compatible with the domains or TLDs.
 	Compatible bool `json:"compatible"`
 
+	// ErrorMessage: error message when the contact is not compatible. Superseded by state and findings.
 	ErrorMessage *string `json:"error_message"`
+
+	// State: state of the contact check (compatible, missing_parameters or incompatible).
+	// Default value: unknown_contact_check_state
+	State ContactCheckState `json:"state"`
+
+	// Findings: detailed findings of the check, one per evaluated rule.
+	Findings []*CheckContactsCompatibilityResponseContactCheckFinding `json:"findings"`
 }
 
 // DNSZone: dns zone.
@@ -2195,6 +2274,12 @@ type ContactRoles struct {
 
 	// Roles: map of domain names to the contact's roles on each domain.
 	Roles map[string]*ContactRolesRoles `json:"roles"`
+
+	// DomainsCount: number of domains the contact is linked to.
+	DomainsCount uint64 `json:"domains_count"`
+
+	// CompatibilityStates: map of the request compatibility_domains to the contact's compatibility state for each domain, evaluated as the compatibility_role.
+	CompatibilityStates map[string]ContactCheckState `json:"compatibility_states"`
 }
 
 // Nameserver: nameserver.
@@ -3439,6 +3524,13 @@ type RegistrarAPIListContactsRequest struct {
 
 	// Search: fuzzy search in firstname, lastname, email, and company_name.
 	Search *string `json:"-"`
+
+	// CompatibilityDomains: reference domains to evaluate each listed contact against. Does not filter the list.
+	CompatibilityDomains []string `json:"-"`
+
+	// CompatibilityRole: role the listed contacts are evaluated as, only meaningful with compatibility_domains. Defaults to owner.
+	// Default value: unknown_role
+	CompatibilityRole *ListContactsRequestRole `json:"-"`
 }
 
 // RegistrarAPIListDomainHostsRequest: registrar api list domain hosts request.
@@ -4924,6 +5016,8 @@ func (s *RegistrarAPI) ListContacts(req *RegistrarAPIListContactsRequest, opts .
 	parameter.AddToQuery(query, "legal_form", req.LegalForm)
 	parameter.AddToQuery(query, "email", req.Email)
 	parameter.AddToQuery(query, "search", req.Search)
+	parameter.AddToQuery(query, "compatibility_domains", req.CompatibilityDomains)
+	parameter.AddToQuery(query, "compatibility_role", req.CompatibilityRole)
 
 	scwReq := &scw.ScalewayRequest{
 		Method: "GET",
