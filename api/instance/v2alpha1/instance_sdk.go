@@ -5519,7 +5519,7 @@ func (s *API) DeletePrivateNetworkInterface(req *DeletePrivateNetworkInterfaceRe
 	return nil
 }
 
-// DetachAndDeletePrivateNetworkInterface:
+// DetachAndDeletePrivateNetworkInterface: Detach a private network interface from a server and then delete it.
 func (s *API) DetachAndDeletePrivateNetworkInterface(req *DetachAndDeletePrivateNetworkInterfaceRequest, opts ...scw.RequestOption) (*PrivateNetworkInterface, error) {
 	var err error
 
