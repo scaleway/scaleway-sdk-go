@@ -424,6 +424,9 @@ type JobDefinition struct {
 	// RetryPolicy: retry behaviour in case of job failure.
 	RetryPolicy *RetryPolicy `json:"retry_policy"`
 
+	// PrivateNetworkID: when connected to a Private Network, the job runs can access other Scaleway resources in this Private Network.
+	PrivateNetworkID *string `json:"private_network_id"`
+
 	// Region: region in which the job definition exists.
 	Region scw.Region `json:"region"`
 }
@@ -498,6 +501,9 @@ type JobRun struct {
 
 	// Attempts: number of run attempts.
 	Attempts *uint32 `json:"attempts"`
+
+	// PrivateNetworkID: ID of the Private Network the job run was connected to, copied from the job definition when the run started.
+	PrivateNetworkID *string `json:"private_network_id"`
 
 	// Region: region in which the job run exists.
 	Region scw.Region `json:"region"`
@@ -606,6 +612,9 @@ type CreateJobDefinitionRequest struct {
 
 	// RetryPolicy: retry policy upon a job failure.
 	RetryPolicy *RetryPolicy `json:"retry_policy,omitempty"`
+
+	// PrivateNetworkID: the Private Network must belong to the same Project and region as the job.
+	PrivateNetworkID *string `json:"private_network_id,omitempty"`
 }
 
 // CreateSecretsRequest: create secrets request.
@@ -998,6 +1007,9 @@ type UpdateJobDefinitionRequest struct {
 
 	// RetryPolicy: retry policy upon a job failure.
 	RetryPolicy *UpdateJobDefinitionRequestUpdateRetryPolicy `json:"retry_policy,omitempty"`
+
+	// PrivateNetworkID: the Private Network must belong to the same Project and region as the job. Set to an empty string to disconnect the job.
+	PrivateNetworkID *string `json:"private_network_id,omitempty"`
 }
 
 // UpdateSecretRequest: update secret request.
