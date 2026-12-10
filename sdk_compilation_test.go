@@ -35,6 +35,6 @@ import (
 	_ "github.com/scaleway/scaleway-sdk-go/api/tem/v1alpha1"
 	_ "github.com/scaleway/scaleway-sdk-go/api/test/v1"
 	_ "github.com/scaleway/scaleway-sdk-go/api/vpc/v2"
-	_ "github.com/scaleway/scaleway-sdk-go/api/vpcgw/v1"
+	_ "github.com/scaleway/scaleway-sdk-go/api/vpcgw/v2"
 	_ "github.com/scaleway/scaleway-sdk-go/api/webhosting/v1"
 )
