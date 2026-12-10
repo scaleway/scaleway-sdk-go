@@ -456,6 +456,9 @@ type Secret struct {
 	// Srn: the SRN of the secret.
 	Srn string `json:"srn"`
 
+	// OrganizationID: ID of the Organization containing the secret.
+	OrganizationID string `json:"organization_id"`
+
 	// ProjectID: ID of the Project containing the secret.
 	ProjectID string `json:"project_id"`
 
