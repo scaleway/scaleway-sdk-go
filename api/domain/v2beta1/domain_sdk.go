@@ -1875,6 +1875,13 @@ type TldOffer struct {
 	Price *scw.Money `json:"price"`
 }
 
+// UpdateContactRequestQuestion: update contact request question.
+type UpdateContactRequestQuestion struct {
+	Question *string `json:"question"`
+
+	Answer *string `json:"answer"`
+}
+
 // CheckContactsCompatibilityResponseContactCheckFinding: check contacts compatibility response contact check finding.
 type CheckContactsCompatibilityResponseContactCheckFinding struct {
 	// Rule: name of the evaluated rule.
@@ -2179,6 +2186,73 @@ type NewContact struct {
 
 	// Deprecated
 	Questions *[]*ContactQuestion `json:"questions,omitempty"`
+}
+
+// UpdateContactRequest: update contact request.
+type UpdateContactRequest struct {
+	// ContactID: ID of the contact to update.
+	ContactID string `json:"contact_id"`
+
+	// Email: email address of the contact.
+	Email *string `json:"email"`
+
+	// EmailAlt: alternative email address of the contact.
+	EmailAlt *string `json:"email_alt"`
+
+	// PhoneNumber: phone number of the contact, normalized to +CC.NationalNumber format.
+	PhoneNumber *string `json:"phone_number"`
+
+	// FaxNumber: fax number of the contact, normalized to +CC.NationalNumber format.
+	FaxNumber *string `json:"fax_number"`
+
+	// AddressLine1: first line of the contact's address.
+	AddressLine1 *string `json:"address_line_1"`
+
+	// AddressLine2: second line of the contact's address.
+	AddressLine2 *string `json:"address_line_2"`
+
+	// Zip: postal code of the contact.
+	Zip *string `json:"zip"`
+
+	// City: city of the contact.
+	City *string `json:"city"`
+
+	// Country: country code of the contact (ISO 3166-1 alpha-2 format). Not updatable; returns an error if changed.
+	Country *string `json:"country"`
+
+	// VatIDentificationCode: vAT identification code of the contact.
+	VatIDentificationCode *string `json:"vat_identification_code"`
+
+	// CompanyIDentificationCode: company identification code of the contact (SIRET/SIREN for French contacts, any format for others).
+	CompanyIDentificationCode *string `json:"company_identification_code"`
+
+	// Lang: preferred language of the contact.
+	// Default value: unknown_language_code
+	Lang std.LanguageCode `json:"lang"`
+
+	// Resale: indicates whether the contact's information can be resold.
+	Resale *bool `json:"resale"`
+
+	// ExtensionFr: additional information required for AFNIC-managed TLDs (.fr, .re, .pm, .yt, .wf, .tf).
+	ExtensionFr *ContactExtensionFR `json:"extension_fr"`
+
+	// ExtensionEu: additional information required for .eu domains. Conditionally required.
+	ExtensionEu *ContactExtensionEU `json:"extension_eu"`
+
+	// ExtensionNl: additional information required for .nl domains. Auto-populated for individuals.
+	ExtensionNl *ContactExtensionNL `json:"extension_nl"`
+
+	// ExtensionIt: additional information required for .it domains. Contains a PIN.
+	ExtensionIt *ContactExtensionIT `json:"extension_it"`
+
+	// WhoisOptIn: indicates whether the contact's information is published in the WHOIS database.
+	WhoisOptIn *bool `json:"whois_opt_in"`
+
+	// State: state or region of the contact.
+	State *string `json:"state"`
+
+	// Deprecated
+	Questions *[]*UpdateContactRequestQuestion `json:"questions,omitempty"`
 }
 
 // CheckContactsCompatibilityResponseContactCheckResult: check contacts compatibility response contact check result.
@@ -2496,13 +2570,6 @@ type TransferInDomainRequestTransferRequest struct {
 	Domain string `json:"domain"`
 
 	AuthCode string `json:"auth_code"`
-}
-
-// UpdateContactRequestQuestion: update contact request question.
-type UpdateContactRequestQuestion struct {
-	Question *string `json:"question"`
-
-	Answer *string `json:"answer"`
 }
 
 // AvailableDomain: available domain.
@@ -3273,12 +3340,16 @@ type RegistrarAPIBuyDomainsRequest struct {
 	ProjectID string `json:"project_id"`
 
 	// OwnerContactID: ID of the existing contact to use as the domain's owner.
-	// Precisely one of OwnerContactID, OwnerContact must be set.
+	// Precisely one of OwnerContactID, OwnerContact, OwnerContactUpdate must be set.
 	OwnerContactID *string `json:"owner_contact_id,omitempty"`
 
 	// OwnerContact: new contact to create and use as the domain's owner.
-	// Precisely one of OwnerContactID, OwnerContact must be set.
+	// Precisely one of OwnerContactID, OwnerContact, OwnerContactUpdate must be set.
 	OwnerContact *NewContact `json:"owner_contact,omitempty"`
+
+	// OwnerContactUpdate: existing owner contact to update during the purchase, without a separate UpdateContact call. Only the fields you set are changed; unset fields keep their current values. The update is applied as soon as the payment is confirmed, even if the domain registration later fails.
+	// Precisely one of OwnerContactID, OwnerContact, OwnerContactUpdate must be set.
+	OwnerContactUpdate *UpdateContactRequest `json:"owner_contact_update,omitempty"`
 
 	// AdministrativeContactID: ID of the existing contact to use as the domain's administrative contact. Optional; falls back to the owner contact if omitted.
 	// Precisely one of AdministrativeContactID, AdministrativeContact must be set.
