@@ -829,6 +829,7 @@ const (
 	PermissionSetScopeTypeOrganization = PermissionSetScopeType("organization")
 	// Account root user.
 	PermissionSetScopeTypeAccountRootUser = PermissionSetScopeType("account_root_user")
+	PermissionSetScopeTypeFolder          = PermissionSetScopeType("folder")
 )
 
 func (enum PermissionSetScopeType) String() string {
@@ -845,6 +846,7 @@ func (enum PermissionSetScopeType) Values() []PermissionSetScopeType {
 		"projects",
 		"organization",
 		"account_root_user",
+		"folder",
 	}
 }
 
