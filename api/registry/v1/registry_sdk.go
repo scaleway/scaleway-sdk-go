@@ -564,7 +564,7 @@ type ListImagesRequest struct {
 	// Name: filter by the image name (exact match).
 	Name *string `json:"-"`
 
-	// OrganizationID: filter by Organization ID.
+	// Deprecated: OrganizationID: filter by Organization ID.
 	OrganizationID *string `json:"-"`
 
 	// ProjectID: filter by Project ID.
@@ -614,7 +614,7 @@ type ListNamespacesRequest struct {
 	// Default value: created_at_asc
 	OrderBy ListNamespacesRequestOrderBy `json:"-"`
 
-	// OrganizationID: filter by Organization ID.
+	// Deprecated: OrganizationID: filter by Organization ID.
 	OrganizationID *string `json:"-"`
 
 	// ProjectID: filter by Project ID.
