@@ -790,7 +790,7 @@ type TaskRun struct {
 	// RunIteration: run iteration of the task (in loop or retry).
 	RunIteration *int32 `json:"run_iteration"`
 
-	// Input: JSON representation of the resolved input of the task, only set when the workflow run was started in debug mode.
+	// Input: JSON representation of the resolved input of the task, only set when the workflow run was started in verbose mode.
 	Input *string `json:"input"`
 }
 
@@ -866,8 +866,8 @@ type WorkflowRun struct {
 	// WorkflowDefinitionName: name of the workflow definition.
 	WorkflowDefinitionName string `json:"workflow_definition_name"`
 
-	// Debug: defines whether the workflow run was started in debug mode.
-	Debug bool `json:"debug"`
+	// Verbose: defines whether the workflow run was started in verbose mode.
+	Verbose bool `json:"verbose"`
 
 	// WorkflowVersionID: unique identifier of the workflow version.
 	WorkflowVersionID string `json:"workflow_version_id"`
@@ -1137,8 +1137,8 @@ type StartWorkflowDefinitionRequest struct {
 	// EnvironmentVariables: contextual environment variables for this specific workflow run.
 	EnvironmentVariables *map[string]string `json:"environment_variables,omitempty"`
 
-	// Debug: defines whether to start the workflow run in debug mode, exposing the input of every task run.
-	Debug bool `json:"debug"`
+	// Verbose: defines whether to start the workflow run in verbose mode, exposing the input of every task run.
+	Verbose bool `json:"verbose"`
 }
 
 // TerminateWorkflowRunRequest: terminate workflow run request.
