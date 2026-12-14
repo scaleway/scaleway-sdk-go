@@ -2,5 +2,6 @@
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
 	"extends": ["config:recommended", "schedule:earlyMondays"],
 	"minimumReleaseAge": "5 days",
+	"reviewers": ["team:devtools-doctor"],
 	"postUpdateOptions": ["gomodTidy", "gomodUpdateImportPaths"]
 }
