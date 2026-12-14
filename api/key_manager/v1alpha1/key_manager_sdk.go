@@ -358,7 +358,7 @@ const (
 	KeyProtectionLevelUnknownProtectionLevel = KeyProtectionLevel("unknown_protection_level")
 	// Cryptographic operations are performed in software.
 	KeyProtectionLevelSoftware = KeyProtectionLevel("software")
-	// Cryptographic operations are performed within a dedicated Hardware Security Module (HSM).
+	// Not compatible with the `external` key origin (BYOK): key material imported from an external source is only supported for software-protected keys.
 	KeyProtectionLevelHsm = KeyProtectionLevel("hsm")
 )
 
