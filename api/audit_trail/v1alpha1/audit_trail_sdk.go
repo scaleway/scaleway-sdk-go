@@ -53,6 +53,8 @@ const (
 	ActionCreate        = Action("create")
 	ActionUpdate        = Action("update")
 	ActionDelete        = Action("delete")
+	ActionAttach        = Action("attach")
+	ActionDetach        = Action("detach")
 )
 
 func (enum Action) String() string {
@@ -69,6 +71,8 @@ func (enum Action) Values() []Action {
 		"create",
 		"update",
 		"delete",
+		"attach",
+		"detach",
 	}
 }
 
