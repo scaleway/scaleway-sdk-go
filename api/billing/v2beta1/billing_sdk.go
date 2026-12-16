@@ -1173,10 +1173,10 @@ type ListInvoicesRequest struct {
 	// OrganizationID: organization ID. If specified, only invoices from this Organization will be returned.
 	OrganizationID *string `json:"-"`
 
-	// BillingPeriodStartAfter: return only invoice with start date greater than billing_period_start.
+	// BillingPeriodStartAfter: return only invoice with start date greater than the first day of the month of billing_period_start.
 	BillingPeriodStartAfter *time.Time `json:"-"`
 
-	// BillingPeriodStartBefore: return only invoice with start date less than billing_period_start.
+	// BillingPeriodStartBefore: return only invoice with start date less than the last day of the month of billing_period_start.
 	BillingPeriodStartBefore *time.Time `json:"-"`
 
 	// InvoiceType: invoice type. It can either be `periodic`, `purchase` or `credit_note`.
