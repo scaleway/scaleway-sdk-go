@@ -435,6 +435,12 @@ type ClusterVersion struct {
 	// Version: the version of the cluster.
 	Version string `json:"version"`
 
+	// Srn: the SRN of the cluster version.
+	Srn string `json:"srn"`
+
+	// Region: the region on which the cluster version is available.
+	Region scw.Region `json:"region"`
+
 	// EndOfLife: the end of life date of the cluster version.
 	EndOfLife *time.Time `json:"end_of_life"`
 
@@ -475,6 +481,12 @@ type DatalabSparkWorker struct {
 type NotebookVersion struct {
 	// Version: the version of the notebook.
 	Version string `json:"version"`
+
+	// Srn: the SRN of the notebook version.
+	Srn string `json:"srn"`
+
+	// Region: the region on which the notebook version is available.
+	Region scw.Region `json:"region"`
 
 	// EndOfLife: the end of life date of the notebook version.
 	EndOfLife *time.Time `json:"end_of_life"`
@@ -520,6 +532,9 @@ type Cluster struct {
 type Datalab struct {
 	// ID: the unique identifier of the cluster.
 	ID string `json:"id"`
+
+	// Srn: the SRN of the cluster.
+	Srn string `json:"srn"`
 
 	// ProjectID: the unique identifier of the project where the cluster has been created.
 	ProjectID string `json:"project_id"`
@@ -582,6 +597,12 @@ type NodeType struct {
 
 	// Description: the description of the node type.
 	Description string `json:"description"`
+
+	// Srn: the SRN of the node type.
+	Srn string `json:"srn"`
+
+	// Region: the region of the node type.
+	Region scw.Region `json:"region"`
 
 	// Vcpus: the number of vCPUs.
 	Vcpus uint32 `json:"vcpus"`
