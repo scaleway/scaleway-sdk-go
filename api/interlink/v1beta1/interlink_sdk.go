@@ -629,7 +629,7 @@ type Partner struct {
 	// ContactEmail: contact email address of partner.
 	ContactEmail string `json:"contact_email"`
 
-	// LogoURL: image URL of the partner's logo.
+	// LogoURL: image URL of the partner's logo (Light version).
 	LogoURL string `json:"logo_url"`
 
 	// PortalURL: URL of the partner's portal.
@@ -643,6 +643,9 @@ type Partner struct {
 
 	// L3Connectivity: whether or not the partner supports L3 connectivity.
 	L3Connectivity bool `json:"l3_connectivity"`
+
+	// LogoDarkURL: image URL of the partner's logo (Dark version).
+	LogoDarkURL string `json:"logo_dark_url"`
 
 	// Region: region of the partner.
 	Region scw.Region `json:"region"`
