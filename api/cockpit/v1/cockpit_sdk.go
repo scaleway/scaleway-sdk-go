@@ -1272,6 +1272,9 @@ type Grafana struct {
 	// ProjectID: ID of the project.
 	ProjectID string `json:"project_id"`
 
+	// GrafanaOrgID: grafana org id.
+	GrafanaOrgID int64 `json:"grafana_org_id"`
+
 	// Srn: the SRN of the grafana.
 	Srn string `json:"srn"`
 }
