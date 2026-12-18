@@ -12,7 +12,6 @@ import (
 	"strconv"
 	"strings"
 	"sync"
-	"time"
 
 	"github.com/scaleway/scaleway-sdk-go/errors"
 	"github.com/scaleway/scaleway-sdk-go/internal/auth"
@@ -76,9 +75,17 @@ func NewClient(opts ...ClientOption) (*Client, error) {
 		return nil, err
 	}
 
+	config := &configHTTP{
+		MaxRetries: s.maxRetries,
+	}
+
 	// dial the API
 	if s.httpClient == nil {
-		s.httpClient = newHTTPClient()
+		s.httpClient = newHTTPClient(config)
+	} else if s.maxRetries != nil {
+		return nil, fmt.Errorf(
+			"client: can only use \"WithMaxRetries\" with default SDK HTTP client",
+		)
 	}
 
 	// insecure mode
@@ -648,11 +655,33 @@ func newVariableFromType(t any) any {
 	return reflect.New(reflect.Indirect(reflect.ValueOf(t)).Type()).Interface()
 }
 
-func newHTTPClient() *http.Client {
-	return &http.Client{
-		Timeout:   30 * time.Second,
-		Transport: http.DefaultTransport.(*http.Transport).Clone(),
+func newHTTPClient(config *configHTTP) *http.Client {
+	base := http.DefaultTransport.(*http.Transport).Clone()
+	base.ResponseHeaderTimeout = responseHeaderTimeout // This one is not set by default
+
+	// To simplify the rest of the code
+	if config == nil {
+		config = &configHTTP{}
 	}
+
+	rlTransport := &RateLimitTransport{
+		Base:       base,
+		State:      &rateLimitState{remaining: 1},
+		MaxRetries: defaultMaxRetries,
+	}
+	if config.MaxRetries != nil {
+		rlTransport.MaxRetries = *config.MaxRetries
+	}
+
+	return &http.Client{
+		// Total timeout, including retries
+		Timeout:   defaultClientTimeout,
+		Transport: rlTransport,
+	}
+}
+
+type configHTTP struct {
+	MaxRetries *int
 }
 
 func setInsecureMode(c httpClient) {
@@ -672,13 +701,24 @@ func setInsecureMode(c httpClient) {
 
 	transportClient, ok := standardHTTPClient.Transport.(*http.Transport)
 	if !ok {
-		logger.Warningf("client: cannot use insecure mode with Transport client of type %T", standardHTTPClient.Transport)
+		logger.Warningf(
+			"client: cannot use insecure mode with Transport client of type %T",
+			standardHTTPClient.Transport,
+		)
 		return
 	}
-	if transportClient.TLSClientConfig == nil {
-		transportClient.TLSClientConfig = &tls.Config{}
+
+	setInsecureSkipVerify(transportClient)
+}
+
+// setInsecureSkipVerify enables InsecureSkipVerify on t, allocating a
+// tls.Config if none is set.
+func setInsecureSkipVerify(t *http.Transport) {
+	if t.TLSClientConfig == nil {
+		t.TLSClientConfig = &tls.Config{}
 	}
-	transportClient.TLSClientConfig.InsecureSkipVerify = true
+
+	t.TLSClientConfig.InsecureSkipVerify = true
 }
 
 func setRequestLogging(c httpClient) {
