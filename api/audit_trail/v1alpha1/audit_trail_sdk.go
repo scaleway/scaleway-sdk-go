@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	resource_v1 "github.com/scaleway/scaleway-sdk-go/api/resource/v1"
 	std "github.com/scaleway/scaleway-sdk-go/api/std"
 	"github.com/scaleway/scaleway-sdk-go/errors"
 	"github.com/scaleway/scaleway-sdk-go/internal/async"
@@ -1765,8 +1766,8 @@ type WoflWorkflowVersionInfo struct {
 type Resource struct {
 	ID string `json:"id"`
 
-	// Type: default value: unknown_type
-	Type ResourceType `json:"type"`
+	// Deprecated: Type: default value: unknown_type
+	Type ResourceType `json:"type,omitempty"`
 
 	CreatedAt *time.Time `json:"created_at"`
 
@@ -1778,6 +1779,11 @@ type Resource struct {
 
 	// Action: default value: unknown_action
 	Action *Action `json:"action"`
+
+	// ResourceType: default value: unknown_resource_type
+	ResourceType resource_v1.ResourceType `json:"resource_type"`
+
+	ResourceSrn string `json:"resource_srn"`
 
 	// Deprecated
 	// Precisely one of SecmSecretInfo, SecmSecretVersionInfo, KubeClusterInfo, KubePoolInfo, KubeNodeInfo, KubeACLInfo, KeymKeyInfo, SecretManagerSecretInfo, SecretManagerVersionInfo, KeyManagerKeyInfo, AccountUserInfo, AccountOrganizationInfo, InstanceServerInfo, AppleSiliconServerInfo, AccountProjectInfo, BaremetalServerInfo, BaremetalSettingInfo, IpamIPInfo, LoadBalancerLBInfo, LoadBalancerIPInfo, LoadBalancerFrontendInfo, LoadBalancerBackendInfo, LoadBalancerRouteInfo, LoadBalancerACLInfo, LoadBalancerCertificateInfo, EdgeServicesPlanInfo, EdgeServicesPipelineInfo, EdgeServicesDNSStageInfo, EdgeServicesTLSStageInfo, EdgeServicesCacheStageInfo, EdgeServicesRouteStageInfo, EdgeServicesRouteRulesInfo, EdgeServicesWafStageInfo, EdgeServicesBackendStageInfo, AccountContractSignatureInfo, VpcSubnetInfo, VpcRouteInfo, VpcPrivateNetworkInfo, AuditTrailExportJobInfo, VpcGwGatewayInfo, VpcGwGatewayNetworkInfo, AppleSiliconRunnerInfo, AuditTrailAlertRuleInfo, VpcConnectorInfo, InstancePrivateNetworkInterfaceInfo, VpcIngressRuleInfo, ObservabilityContactPointInfo, ObservabilityAlertRuleInfo, EdgeServicesVpcEndpointInfo, AuditTrailCustomAlertRuleInfo, ServerlessContainersNamespaceInfo, ServerlessContainersContainerInfo, ServerlessContainersDomainInfo, ServerlessContainersTriggerInfo, ServerlessFunctionsNamespaceInfo, ServerlessFunctionsFunctionInfo, ServerlessFunctionsDomainInfo, ServerlessFunctionsCronInfo, ServerlessFunctionsTriggerInfo, AnnotationsValueInfo, AnnotationsBindingInfo, ServerlessJobsJobDefinitionInfo, ServerlessJobsJobRunInfo, ServerlessJobsSecretInfo, ServerlessJobsTriggerInfo, KafkaClusterInfo, WoflWorkflowDefinitionInfo, WoflWorkflowRunInfo, WoflWorkflowVersionInfo must be set.
