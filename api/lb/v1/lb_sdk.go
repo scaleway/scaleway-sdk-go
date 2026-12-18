@@ -4293,6 +4293,18 @@ type ZonedAPIMigrateLBRequest struct {
 	Type string `json:"type"`
 }
 
+// ZonedAPIMoveIpamRegionalIPRequest: zoned api move ipam regional ip request.
+type ZonedAPIMoveIpamRegionalIPRequest struct {
+	// Zone: zone to target. If none is passed will use default zone from the config.
+	Zone scw.Zone `json:"-"`
+
+	// LBID: load Balancer ID.
+	LBID string `json:"-"`
+
+	// IpamID: ipam ID.
+	IpamID string `json:"ipam_id"`
+}
+
 // ZonedAPIReleaseIPRequest: zoned api release ip request.
 type ZonedAPIReleaseIPRequest struct {
 	// Zone: zone to target. If none is passed will use default zone from the config.
@@ -5285,6 +5297,40 @@ func (s *ZonedAPI) TransferToIpam(req *ZonedAPITransferToIpamRequest, opts ...sc
 		return nil, err
 	}
 	return &resp, nil
+}
+
+// MoveIpamRegionalIP:
+func (s *ZonedAPI) MoveIpamRegionalIP(req *ZonedAPIMoveIpamRegionalIPRequest, opts ...scw.RequestOption) error {
+	var err error
+
+	if req.Zone == "" {
+		defaultZone, _ := s.client.GetDefaultZone()
+		req.Zone = defaultZone
+	}
+
+	if fmt.Sprint(req.Zone) == "" {
+		return errors.New("field Zone cannot be empty in request")
+	}
+
+	if fmt.Sprint(req.LBID) == "" {
+		return errors.New("field LBID cannot be empty in request")
+	}
+
+	scwReq := &scw.ScalewayRequest{
+		Method: "POST",
+		Path:   "/lb/v1/zones/" + fmt.Sprint(req.Zone) + "/lbs/" + fmt.Sprint(req.LBID) + "/move-ipam",
+	}
+
+	err = scwReq.SetBody(req)
+	if err != nil {
+		return err
+	}
+
+	err = s.client.Do(scwReq, nil, opts...)
+	if err != nil {
+		return err
+	}
+	return nil
 }
 
 // ListBackends: List all the backends of a Load Balancer, specified by its Load Balancer ID. By default, results are returned in ascending order by the creation date of each backend. The response is an array of backend objects, containing full details of each one including their configuration parameters such as protocol, port and forwarding algorithm.
