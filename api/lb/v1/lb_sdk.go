@@ -631,6 +631,43 @@ func (enum *ListCertificatesRequestOrderBy) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+type ListFailoverGroupsRequestOrderBy string
+
+const (
+	ListFailoverGroupsRequestOrderByCreatedAtAsc  = ListFailoverGroupsRequestOrderBy("created_at_asc")
+	ListFailoverGroupsRequestOrderByCreatedAtDesc = ListFailoverGroupsRequestOrderBy("created_at_desc")
+)
+
+func (enum ListFailoverGroupsRequestOrderBy) String() string {
+	if enum == "" {
+		// return default value if empty
+		return string(ListFailoverGroupsRequestOrderByCreatedAtAsc)
+	}
+	return string(enum)
+}
+
+func (enum ListFailoverGroupsRequestOrderBy) Values() []ListFailoverGroupsRequestOrderBy {
+	return []ListFailoverGroupsRequestOrderBy{
+		"created_at_asc",
+		"created_at_desc",
+	}
+}
+
+func (enum ListFailoverGroupsRequestOrderBy) MarshalJSON() ([]byte, error) {
+	return []byte(fmt.Sprintf(`"%s"`, enum)), nil
+}
+
+func (enum *ListFailoverGroupsRequestOrderBy) UnmarshalJSON(data []byte) error {
+	tmp := ""
+
+	if err := json.Unmarshal(data, &tmp); err != nil {
+		return err
+	}
+
+	*enum = ListFailoverGroupsRequestOrderBy(ListFailoverGroupsRequestOrderBy(tmp).String())
+	return nil
+}
+
 type ListFrontendsRequestOrderBy string
 
 const (
@@ -1717,6 +1754,18 @@ func (m Frontend) MarshalJSON() ([]byte, error) {
 	return json.Marshal(tmp)
 }
 
+// LBPeer: lb peer.
+type LBPeer struct {
+	// LBID: ID of the Load Balancer.
+	LBID string `json:"lb_id"`
+
+	// LBZone: availability Zone of the Load Balancer.
+	LBZone string `json:"lb_zone"`
+
+	// Active: specifies if the Load Balancer is currently bearing the ip of the group.
+	Active bool `json:"active"`
+}
+
 // PrivateNetworkDHCPConfig: private network dhcp config.
 type PrivateNetworkDHCPConfig struct {
 	// Deprecated
@@ -1822,6 +1871,15 @@ type ACL struct {
 
 	// Srn: the SRN of the ACL.
 	Srn string `json:"srn"`
+}
+
+// FailoverGroup: failover group.
+type FailoverGroup struct {
+	// IpamID: ID of the ipam which can be moved between the load balancers for failover.
+	IpamID string `json:"ipam_id"`
+
+	// LBs: list of Load Balancers that are part of the group in which the ipam can move.
+	LBs []*LBPeer `json:"lbs"`
 }
 
 // PrivateNetwork: private network.
@@ -2667,6 +2725,32 @@ func (r *ListCertificatesResponse) UnsafeAppend(res any) (uint32, error) {
 	r.Certificates = append(r.Certificates, results.Certificates...)
 	r.TotalCount += uint32(len(results.Certificates))
 	return uint32(len(results.Certificates)), nil
+}
+
+// ListFailoverGroupsResponse: list failover groups response.
+type ListFailoverGroupsResponse struct {
+	FailoverGroups []*FailoverGroup `json:"failover_groups"`
+
+	TotalCount uint64 `json:"total_count"`
+}
+
+// UnsafeGetTotalCount should not be used
+// Internal usage only
+func (r *ListFailoverGroupsResponse) UnsafeGetTotalCount() uint64 {
+	return r.TotalCount
+}
+
+// UnsafeAppend should not be used
+// Internal usage only
+func (r *ListFailoverGroupsResponse) UnsafeAppend(res any) (uint64, error) {
+	results, ok := res.(*ListFailoverGroupsResponse)
+	if !ok {
+		return 0, errors.New("%T type cannot be appended to type %T", res, r)
+	}
+
+	r.FailoverGroups = append(r.FailoverGroups, results.FailoverGroups...)
+	r.TotalCount += uint64(len(results.FailoverGroups))
+	return uint64(len(results.FailoverGroups)), nil
 }
 
 // ListFrontendsRequest: list frontends request.
@@ -4122,6 +4206,31 @@ type ZonedAPIListCertificatesRequest struct {
 	Name *string `json:"-"`
 }
 
+// ZonedAPIListFailoverGroupsRequest: zoned api list failover groups request.
+type ZonedAPIListFailoverGroupsRequest struct {
+	// Zone: zone to target. If none is passed will use default zone from the config.
+	Zone scw.Zone `json:"-"`
+
+	// OrderBy: sort order of failover groups in the response.
+	// Default value: created_at_asc
+	OrderBy ListFailoverGroupsRequestOrderBy `json:"-"`
+
+	// Page: the page number to return, from the paginated results.
+	Page *uint32 `json:"-"`
+
+	// PageSize: number of groups to return.
+	PageSize *uint32 `json:"-"`
+
+	// ProjectID: scaleway Project ID to filter for.
+	ProjectID string `json:"-"`
+
+	// LBID: load Balancer ID to filter for.
+	LBID *string `json:"-"`
+
+	// IpamID: ipam ID to filter for.
+	IpamID *string `json:"-"`
+}
+
 // ZonedAPIListFrontendsRequest: zoned api list frontends request.
 type ZonedAPIListFrontendsRequest struct {
 	// Zone: zone to target. If none is passed will use default zone from the config.
@@ -5046,7 +5155,7 @@ func (s *ZonedAPI) MigrateLB(req *ZonedAPIMigrateLBRequest, opts ...scw.RequestO
 	return &resp, nil
 }
 
-// AttachIpamIP: Attach one or several public IPAM IP addresses to a given Load Balancer, specified by its Load Balancer ID. The attached IPAM IP addresses are used for the public traffic of the Load Balancer.
+// AttachIpamIP: Attach one or several public IPAM IP addresses to a given Load Balancer, specified by its Load Balancer ID. The attached IPAM IP addresses are used for the public traffic of the Load Balancer. Note that you can attach the same regional IP to several LBs (max. 1 per zone) for cross-zone fail-over.
 func (s *ZonedAPI) AttachIpamIP(req *ZonedAPIAttachIpamIPRequest, opts ...scw.RequestOption) (*LB, error) {
 	var err error
 
@@ -5331,6 +5440,52 @@ func (s *ZonedAPI) MoveIpamRegionalIP(req *ZonedAPIMoveIpamRegionalIPRequest, op
 		return err
 	}
 	return nil
+}
+
+// ListFailoverGroups: List failover groups for Load Balancers which share regional IPAM IP addresses.
+func (s *ZonedAPI) ListFailoverGroups(req *ZonedAPIListFailoverGroupsRequest, opts ...scw.RequestOption) (*ListFailoverGroupsResponse, error) {
+	var err error
+
+	if req.Zone == "" {
+		defaultZone, _ := s.client.GetDefaultZone()
+		req.Zone = defaultZone
+	}
+
+	defaultPageSize, exist := s.client.GetDefaultPageSize()
+	if (req.PageSize == nil || *req.PageSize == 0) && exist {
+		req.PageSize = &defaultPageSize
+	}
+
+	if req.ProjectID == "" {
+		defaultProjectID, _ := s.client.GetDefaultProjectID()
+		req.ProjectID = defaultProjectID
+	}
+
+	query := url.Values{}
+	parameter.AddToQuery(query, "order_by", req.OrderBy)
+	parameter.AddToQuery(query, "page", req.Page)
+	parameter.AddToQuery(query, "page_size", req.PageSize)
+	parameter.AddToQuery(query, "project_id", req.ProjectID)
+	parameter.AddToQuery(query, "lb_id", req.LBID)
+	parameter.AddToQuery(query, "ipam_id", req.IpamID)
+
+	if fmt.Sprint(req.Zone) == "" {
+		return nil, errors.New("field Zone cannot be empty in request")
+	}
+
+	scwReq := &scw.ScalewayRequest{
+		Method: "GET",
+		Path:   "/lb/v1/zones/" + fmt.Sprint(req.Zone) + "/failover-groups",
+		Query:  query,
+	}
+
+	var resp ListFailoverGroupsResponse
+
+	err = s.client.Do(scwReq, &resp, opts...)
+	if err != nil {
+		return nil, err
+	}
+	return &resp, nil
 }
 
 // ListBackends: List all the backends of a Load Balancer, specified by its Load Balancer ID. By default, results are returned in ascending order by the creation date of each backend. The response is an array of backend objects, containing full details of each one including their configuration parameters such as protocol, port and forwarding algorithm.
