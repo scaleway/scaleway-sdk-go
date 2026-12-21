@@ -3415,6 +3415,56 @@ func (s *BackupAPI) GetProgress(req *BackupAPIGetProgressRequest, opts ...scw.Re
 	return &resp, nil
 }
 
+// WaitForProgressRequest is used by WaitForProgress method.
+type WaitForProgressRequest struct {
+	Region        scw.Region
+	HostingID     string
+	ProgressID    string
+	Timeout       *time.Duration
+	RetryInterval *time.Duration
+}
+
+// WaitForProgress waits for the Progress to reach a terminal state.
+func (s *BackupAPI) WaitForProgress(req *WaitForProgressRequest, opts ...scw.RequestOption) (*Progress, error) {
+	timeout := defaultWebhostingTimeout
+	if req.Timeout != nil {
+		timeout = *req.Timeout
+	}
+
+	retryInterval := defaultWebhostingRetryInterval
+	if req.RetryInterval != nil {
+		retryInterval = *req.RetryInterval
+	}
+	transientStatuses := map[ProgressStatus]struct{}{
+		ProgressStatusPending:    {},
+		ProgressStatusProcessing: {},
+	}
+
+	res, err := async.WaitSync(&async.WaitSyncConfig{
+		Get: func() (any, bool, error) {
+			res, err := s.GetProgress(&BackupAPIGetProgressRequest{
+				Region:     req.Region,
+				HostingID:  req.HostingID,
+				ProgressID: req.ProgressID,
+			}, opts...)
+			if err != nil {
+				return nil, false, err
+			}
+
+			_, isTransient := transientStatuses[res.Status]
+
+			return res, !isTransient, nil
+		},
+		IntervalStrategy: async.LinearIntervalStrategy(retryInterval),
+		Timeout:          timeout,
+	})
+	if err != nil {
+		return nil, errors.Wrap(err, "waiting for Progress failed")
+	}
+
+	return res.(*Progress), nil
+}
+
 // ListRecentProgresses: List recent progresses associated with a specific backup, grouped by type.
 func (s *BackupAPI) ListRecentProgresses(req *BackupAPIListRecentProgressesRequest, opts ...scw.RequestOption) (*ListRecentProgressesResponse, error) {
 	var err error
