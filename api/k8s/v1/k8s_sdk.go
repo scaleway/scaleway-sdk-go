@@ -1542,10 +1542,10 @@ type UpdateClusterRequestOpenIDConnectConfig struct {
 
 // UpdatePoolRequestUpgradePolicy: update pool request upgrade policy.
 type UpdatePoolRequestUpgradePolicy struct {
-	// MaxUnavailable: new maximum number of nodes that can be `upgrading` at the same time.
+	// MaxUnavailable: the maximum number of nodes that can be `upgrading` at the same time.
 	MaxUnavailable *uint32 `json:"max_unavailable"`
 
-	// MaxSurge: new maximum number of nodes to be created during the upgrade.
+	// MaxSurge: the maximum number of nodes to be created during the upgrade, e.g. the pool will scale up to reach `size`+`max_surge` before downscaling to `size` after node upgrades.
 	MaxSurge *uint32 `json:"max_surge"`
 }
 
