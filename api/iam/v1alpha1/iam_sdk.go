@@ -1176,6 +1176,8 @@ type ScimToken struct {
 	CreatedAt *time.Time `json:"created_at"`
 
 	ExpiresAt *time.Time `json:"expires_at"`
+
+	Srn string `json:"srn"`
 }
 
 // CreateUserRequestMember: create user request member.
@@ -2969,6 +2971,9 @@ type Saml struct {
 
 // Scim: scim.
 type Scim struct {
+	// Srn: sRN of the SCIM configuration.
+	Srn string `json:"srn"`
+
 	// ID: ID of the SCIM configuration.
 	ID string `json:"id"`
 
