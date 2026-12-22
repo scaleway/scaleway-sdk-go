@@ -2969,6 +2969,9 @@ type Saml struct {
 
 // Scim: scim.
 type Scim struct {
+	// Srn: sRN of the SCIM configuration.
+	Srn string `json:"srn"`
+
 	// ID: ID of the SCIM configuration.
 	ID string `json:"id"`
 
