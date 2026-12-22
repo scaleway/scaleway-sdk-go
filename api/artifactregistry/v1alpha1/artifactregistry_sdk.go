@@ -620,7 +620,7 @@ type DeleteArtifactsRequest struct {
 	// Region: region to target. If none is passed will use default region from the config.
 	Region scw.Region `json:"-"`
 
-	ArtifactID []string `json:"artifact_id"`
+	ArtifactIDs []string `json:"artifact_ids"`
 }
 
 // DeleteNamespaceRequest: delete namespace request.
@@ -1572,7 +1572,7 @@ func (s *API) DeleteArtifacts(req *DeleteArtifactsRequest, opts ...scw.RequestOp
 	}
 
 	query := url.Values{}
-	parameter.AddToQuery(query, "artifact_id", req.ArtifactID)
+	parameter.AddToQuery(query, "artifact_ids", req.ArtifactIDs)
 
 	if fmt.Sprint(req.Region) == "" {
 		return errors.New("field Region cannot be empty in request")
