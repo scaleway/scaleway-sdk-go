@@ -4402,8 +4402,8 @@ type ZonedAPIMigrateLBRequest struct {
 	Type string `json:"type"`
 }
 
-// ZonedAPIMoveIpamRegionalIPRequest: zoned api move ipam regional ip request.
-type ZonedAPIMoveIpamRegionalIPRequest struct {
+// ZonedAPIMoveRegionalIpamIPRequest: zoned api move regional ipam ip request.
+type ZonedAPIMoveRegionalIpamIPRequest struct {
 	// Zone: zone to target. If none is passed will use default zone from the config.
 	Zone scw.Zone `json:"-"`
 
@@ -5408,8 +5408,8 @@ func (s *ZonedAPI) TransferToIpam(req *ZonedAPITransferToIpamRequest, opts ...sc
 	return &resp, nil
 }
 
-// MoveIpamRegionalIP:
-func (s *ZonedAPI) MoveIpamRegionalIP(req *ZonedAPIMoveIpamRegionalIPRequest, opts ...scw.RequestOption) error {
+// MoveRegionalIpamIP:
+func (s *ZonedAPI) MoveRegionalIpamIP(req *ZonedAPIMoveRegionalIpamIPRequest, opts ...scw.RequestOption) error {
 	var err error
 
 	if req.Zone == "" {
@@ -5427,7 +5427,7 @@ func (s *ZonedAPI) MoveIpamRegionalIP(req *ZonedAPIMoveIpamRegionalIPRequest, op
 
 	scwReq := &scw.ScalewayRequest{
 		Method: "POST",
-		Path:   "/lb/v1/zones/" + fmt.Sprint(req.Zone) + "/lbs/" + fmt.Sprint(req.LBID) + "/move-ipam",
+		Path:   "/lb/v1/zones/" + fmt.Sprint(req.Zone) + "/lbs/" + fmt.Sprint(req.LBID) + "/move-regional-ipam-ip",
 	}
 
 	err = scwReq.SetBody(req)
