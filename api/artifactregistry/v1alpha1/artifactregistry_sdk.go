@@ -466,7 +466,7 @@ type Namespace struct {
 	UpdatedAt *time.Time `json:"updated_at"`
 
 	// KmsKeyID: the KMS Key ID used to encrypt the data.
-	KmsKeyID string `json:"kms_key_id"`
+	KmsKeyID *string `json:"kms_key_id"`
 
 	// Region: region.
 	Region scw.Region `json:"region"`
@@ -503,7 +503,7 @@ type Registry struct {
 	UpdatedAt *time.Time `json:"updated_at"`
 
 	// DefaultKmsKeyID: the KMS Key ID used by the namespaces to encrypt the data.
-	DefaultKmsKeyID string `json:"default_kms_key_id"`
+	DefaultKmsKeyID *string `json:"default_kms_key_id"`
 
 	// Hostname: the hostname of the registry.
 	Hostname string `json:"hostname"`
