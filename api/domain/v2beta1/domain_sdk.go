@@ -5127,6 +5127,51 @@ func (s *RegistrarAPI) GetContact(req *RegistrarAPIGetContactRequest, opts ...sc
 	return &resp, nil
 }
 
+// WaitForContactRequest is used by WaitForContact method.
+type WaitForContactRequest struct {
+	ContactID     string
+	Timeout       *time.Duration
+	RetryInterval *time.Duration
+}
+
+// WaitForContact waits for the Contact to reach a terminal state.
+func (s *RegistrarAPI) WaitForContact(req *WaitForContactRequest, opts ...scw.RequestOption) (*Contact, error) {
+	timeout := defaultDomainTimeout
+	if req.Timeout != nil {
+		timeout = *req.Timeout
+	}
+
+	retryInterval := defaultDomainRetryInterval
+	if req.RetryInterval != nil {
+		retryInterval = *req.RetryInterval
+	}
+	transientStatuses := map[ContactStatus]struct{}{
+		ContactStatusPending: {},
+	}
+
+	res, err := async.WaitSync(&async.WaitSyncConfig{
+		Get: func() (any, bool, error) {
+			res, err := s.GetContact(&RegistrarAPIGetContactRequest{
+				ContactID: req.ContactID,
+			}, opts...)
+			if err != nil {
+				return nil, false, err
+			}
+
+			_, isTransient := transientStatuses[res.Status]
+
+			return res, !isTransient, nil
+		},
+		IntervalStrategy: async.LinearIntervalStrategy(retryInterval),
+		Timeout:          timeout,
+	})
+	if err != nil {
+		return nil, errors.Wrap(err, "waiting for Contact failed")
+	}
+
+	return res.(*Contact), nil
+}
+
 // UpdateContact: Edit the contact's information.
 func (s *RegistrarAPI) UpdateContact(req *RegistrarAPIUpdateContactRequest, opts ...scw.RequestOption) (*Contact, error) {
 	var err error
