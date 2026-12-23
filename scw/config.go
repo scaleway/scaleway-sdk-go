@@ -109,6 +109,7 @@ profiles:
     {{ if $v.S3UsePathStyle}}s3_use_path_style: {{ $v.S3UsePathStyle}}{{ else }}# s3_use_path_style: false{{ end }}
     {{ if $v.Insecure }}insecure: {{ $v.Insecure }}{{ else }}# insecure: false{{ end }}
     {{ if $v.UserAgent }}user_agent: {{ $v.UserAgent }}{{ else }}# user_agent: scaleway-sdk-go/VERSION (GOVERSION; GOOS; ARCH){{ end }}
+    {{ if $v.SendTelemetry }}send_telemetry: {{ $v.SendTelemetry }}{{ else }}# send_telemetry: false{{ end }}
 {{ end }}
 {{- else }}
 # profiles:

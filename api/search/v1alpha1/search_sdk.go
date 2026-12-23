@@ -191,7 +191,9 @@ const (
 	// Block storage volume.
 	ResourceTypeSbsVolume = ResourceType("sbs_volume")
 	// Block storage snapshot.
-	ResourceTypeSbsSnapshot             = ResourceType("sbs_snapshot")
+	ResourceTypeSbsSnapshot = ResourceType("sbs_snapshot")
+	// IAM SSH key.
+	ResourceTypeIamSSHKey               = ResourceType("iam_ssh_key")
 	ResourceTypeServerlessJobDefinition = ResourceType("serverless_job_definition")
 	ResourceTypeServerlessSqldbDatabase = ResourceType("serverless_sqldb_database")
 	ResourceTypeServerlessSqldbBackup   = ResourceType("serverless_sqldb_backup")
@@ -268,6 +270,7 @@ func (enum ResourceType) Values() []ResourceType {
 		"mnq_nats_account",
 		"sbs_volume",
 		"sbs_snapshot",
+		"iam_ssh_key",
 		"serverless_job_definition",
 		"serverless_sqldb_database",
 		"serverless_sqldb_backup",
@@ -374,6 +377,12 @@ type BrmServerInfo struct {
 	IP string `json:"ip"`
 }
 
+// IamSSHKeyInfo: iam ssh key info.
+type IamSSHKeyInfo struct {
+	// Fingerprint: fingerprint of the SSH key.
+	Fingerprint string `json:"fingerprint"`
+}
+
 // ObsDatasourceInfo: obs datasource info.
 type ObsDatasourceInfo struct {
 	// Type: type of data handled by the OBS datasource.
@@ -453,31 +462,35 @@ type Resource struct {
 	Region *scw.Region `json:"region,omitempty"`
 
 	// VpcPrivateNetworkInfo: additional information for a VPC Private Network.
-	// Precisely one of VpcPrivateNetworkInfo, ServerlessFunctionsFunctionInfo, ServerlessContainersContainerInfo, ServerlessSqldbBackupInfo, BaremetalServerInfo, ObsDatasourceInfo, ObsExporterInfo, WoflDefinitionInfo, WoflRunInfo must be set.
+	// Precisely one of VpcPrivateNetworkInfo, ServerlessFunctionsFunctionInfo, ServerlessContainersContainerInfo, ServerlessSqldbBackupInfo, BaremetalServerInfo, IamSSHKeyInfo, ObsDatasourceInfo, ObsExporterInfo, WoflDefinitionInfo, WoflRunInfo must be set.
 	VpcPrivateNetworkInfo *VpcPrivateNetworkInfo `json:"vpc_private_network_info,omitempty"`
 
 	// ServerlessFunctionsFunctionInfo: additional information for a Serverless Function.
-	// Precisely one of VpcPrivateNetworkInfo, ServerlessFunctionsFunctionInfo, ServerlessContainersContainerInfo, ServerlessSqldbBackupInfo, BaremetalServerInfo, ObsDatasourceInfo, ObsExporterInfo, WoflDefinitionInfo, WoflRunInfo must be set.
+	// Precisely one of VpcPrivateNetworkInfo, ServerlessFunctionsFunctionInfo, ServerlessContainersContainerInfo, ServerlessSqldbBackupInfo, BaremetalServerInfo, IamSSHKeyInfo, ObsDatasourceInfo, ObsExporterInfo, WoflDefinitionInfo, WoflRunInfo must be set.
 	ServerlessFunctionsFunctionInfo *ServerlessFunctionsFunctionInfo `json:"serverless_functions_function_info,omitempty"`
 
 	// ServerlessContainersContainerInfo: additional information for a Serverless Container.
-	// Precisely one of VpcPrivateNetworkInfo, ServerlessFunctionsFunctionInfo, ServerlessContainersContainerInfo, ServerlessSqldbBackupInfo, BaremetalServerInfo, ObsDatasourceInfo, ObsExporterInfo, WoflDefinitionInfo, WoflRunInfo must be set.
+	// Precisely one of VpcPrivateNetworkInfo, ServerlessFunctionsFunctionInfo, ServerlessContainersContainerInfo, ServerlessSqldbBackupInfo, BaremetalServerInfo, IamSSHKeyInfo, ObsDatasourceInfo, ObsExporterInfo, WoflDefinitionInfo, WoflRunInfo must be set.
 	ServerlessContainersContainerInfo *ServerlessContainersContainerInfo `json:"serverless_containers_container_info,omitempty"`
 
 	// ServerlessSqldbBackupInfo: additional information for a Serverless SQL database backup.
-	// Precisely one of VpcPrivateNetworkInfo, ServerlessFunctionsFunctionInfo, ServerlessContainersContainerInfo, ServerlessSqldbBackupInfo, BaremetalServerInfo, ObsDatasourceInfo, ObsExporterInfo, WoflDefinitionInfo, WoflRunInfo must be set.
+	// Precisely one of VpcPrivateNetworkInfo, ServerlessFunctionsFunctionInfo, ServerlessContainersContainerInfo, ServerlessSqldbBackupInfo, BaremetalServerInfo, IamSSHKeyInfo, ObsDatasourceInfo, ObsExporterInfo, WoflDefinitionInfo, WoflRunInfo must be set.
 	ServerlessSqldbBackupInfo *ServerlessSqldbBackupInfo `json:"serverless_sqldb_backup_info,omitempty"`
 
 	// BaremetalServerInfo: additional information for a Baremetal server.
-	// Precisely one of VpcPrivateNetworkInfo, ServerlessFunctionsFunctionInfo, ServerlessContainersContainerInfo, ServerlessSqldbBackupInfo, BaremetalServerInfo, ObsDatasourceInfo, ObsExporterInfo, WoflDefinitionInfo, WoflRunInfo must be set.
+	// Precisely one of VpcPrivateNetworkInfo, ServerlessFunctionsFunctionInfo, ServerlessContainersContainerInfo, ServerlessSqldbBackupInfo, BaremetalServerInfo, IamSSHKeyInfo, ObsDatasourceInfo, ObsExporterInfo, WoflDefinitionInfo, WoflRunInfo must be set.
 	BaremetalServerInfo *BrmServerInfo `json:"baremetal_server_info,omitempty"`
 
+	// IamSSHKeyInfo: additional information for an IAM SSH key.
+	// Precisely one of VpcPrivateNetworkInfo, ServerlessFunctionsFunctionInfo, ServerlessContainersContainerInfo, ServerlessSqldbBackupInfo, BaremetalServerInfo, IamSSHKeyInfo, ObsDatasourceInfo, ObsExporterInfo, WoflDefinitionInfo, WoflRunInfo must be set.
+	IamSSHKeyInfo *IamSSHKeyInfo `json:"iam_ssh_key_info,omitempty"`
+
 	// ObsDatasourceInfo: additional information for an OBS datasource.
-	// Precisely one of VpcPrivateNetworkInfo, ServerlessFunctionsFunctionInfo, ServerlessContainersContainerInfo, ServerlessSqldbBackupInfo, BaremetalServerInfo, ObsDatasourceInfo, ObsExporterInfo, WoflDefinitionInfo, WoflRunInfo must be set.
+	// Precisely one of VpcPrivateNetworkInfo, ServerlessFunctionsFunctionInfo, ServerlessContainersContainerInfo, ServerlessSqldbBackupInfo, BaremetalServerInfo, IamSSHKeyInfo, ObsDatasourceInfo, ObsExporterInfo, WoflDefinitionInfo, WoflRunInfo must be set.
 	ObsDatasourceInfo *ObsDatasourceInfo `json:"obs_datasource_info,omitempty"`
 
 	// ObsExporterInfo: additional information for an OBS exporter.
-	// Precisely one of VpcPrivateNetworkInfo, ServerlessFunctionsFunctionInfo, ServerlessContainersContainerInfo, ServerlessSqldbBackupInfo, BaremetalServerInfo, ObsDatasourceInfo, ObsExporterInfo, WoflDefinitionInfo, WoflRunInfo must be set.
+	// Precisely one of VpcPrivateNetworkInfo, ServerlessFunctionsFunctionInfo, ServerlessContainersContainerInfo, ServerlessSqldbBackupInfo, BaremetalServerInfo, IamSSHKeyInfo, ObsDatasourceInfo, ObsExporterInfo, WoflDefinitionInfo, WoflRunInfo must be set.
 	ObsExporterInfo *ObsExporterInfo `json:"obs_exporter_info,omitempty"`
 
 	// CreatedAt: creation date.
@@ -486,10 +499,10 @@ type Resource struct {
 	// UpdatedAt: last update date.
 	UpdatedAt *time.Time `json:"updated_at"`
 
-	// Precisely one of VpcPrivateNetworkInfo, ServerlessFunctionsFunctionInfo, ServerlessContainersContainerInfo, ServerlessSqldbBackupInfo, BaremetalServerInfo, ObsDatasourceInfo, ObsExporterInfo, WoflDefinitionInfo, WoflRunInfo must be set.
+	// Precisely one of VpcPrivateNetworkInfo, ServerlessFunctionsFunctionInfo, ServerlessContainersContainerInfo, ServerlessSqldbBackupInfo, BaremetalServerInfo, IamSSHKeyInfo, ObsDatasourceInfo, ObsExporterInfo, WoflDefinitionInfo, WoflRunInfo must be set.
 	WoflDefinitionInfo *WoflDefinitionInfo `json:"wofl_definition_info,omitempty"`
 
-	// Precisely one of VpcPrivateNetworkInfo, ServerlessFunctionsFunctionInfo, ServerlessContainersContainerInfo, ServerlessSqldbBackupInfo, BaremetalServerInfo, ObsDatasourceInfo, ObsExporterInfo, WoflDefinitionInfo, WoflRunInfo must be set.
+	// Precisely one of VpcPrivateNetworkInfo, ServerlessFunctionsFunctionInfo, ServerlessContainersContainerInfo, ServerlessSqldbBackupInfo, BaremetalServerInfo, IamSSHKeyInfo, ObsDatasourceInfo, ObsExporterInfo, WoflDefinitionInfo, WoflRunInfo must be set.
 	WoflRunInfo *WoflRunInfo `json:"wofl_run_info,omitempty"`
 }
 

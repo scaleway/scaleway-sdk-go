@@ -48,19 +48,20 @@ var (
 type DeploymentStatus string
 
 const (
-	DeploymentStatusUnknownStatus = DeploymentStatus("unknown_status")
-	DeploymentStatusReady         = DeploymentStatus("ready")
-	DeploymentStatusCreating      = DeploymentStatus("creating")
-	DeploymentStatusConfiguring   = DeploymentStatus("configuring")
-	DeploymentStatusDeleting      = DeploymentStatus("deleting")
-	DeploymentStatusError         = DeploymentStatus("error")
-	DeploymentStatusLocked        = DeploymentStatus("locked")
-	DeploymentStatusLocking       = DeploymentStatus("locking")
-	DeploymentStatusUnlocking     = DeploymentStatus("unlocking")
-	DeploymentStatusDeploying     = DeploymentStatus("deploying")
-	DeploymentStatusStopping      = DeploymentStatus("stopping")
-	DeploymentStatusStarting      = DeploymentStatus("starting")
-	DeploymentStatusStopped       = DeploymentStatus("stopped")
+	DeploymentStatusUnknownStatus      = DeploymentStatus("unknown_status")
+	DeploymentStatusReady              = DeploymentStatus("ready")
+	DeploymentStatusCreating           = DeploymentStatus("creating")
+	DeploymentStatusConfiguring        = DeploymentStatus("configuring")
+	DeploymentStatusDeleting           = DeploymentStatus("deleting")
+	DeploymentStatusError              = DeploymentStatus("error")
+	DeploymentStatusLocked             = DeploymentStatus("locked")
+	DeploymentStatusLocking            = DeploymentStatus("locking")
+	DeploymentStatusUnlocking          = DeploymentStatus("unlocking")
+	DeploymentStatusDeploying          = DeploymentStatus("deploying")
+	DeploymentStatusStopping           = DeploymentStatus("stopping")
+	DeploymentStatusStarting           = DeploymentStatus("starting")
+	DeploymentStatusStopped            = DeploymentStatus("stopped")
+	DeploymentStatusEncryptionKeyError = DeploymentStatus("encryption_key_error")
 )
 
 func (enum DeploymentStatus) String() string {
@@ -86,6 +87,7 @@ func (enum DeploymentStatus) Values() []DeploymentStatus {
 		"stopping",
 		"starting",
 		"stopped",
+		"encryption_key_error",
 	}
 }
 

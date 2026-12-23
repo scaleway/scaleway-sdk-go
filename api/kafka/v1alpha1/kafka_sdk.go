@@ -359,6 +359,12 @@ type Endpoint struct {
 	// PublicNetwork: public endpoint details.
 	// Precisely one of PrivateNetwork, PublicNetwork must be set.
 	PublicNetwork *EndpointPublicDetails `json:"public_network,omitempty"`
+
+	// Srn: sRN of the endpoint.
+	Srn string `json:"srn"`
+
+	// Region: region of the endpoint.
+	Region scw.Region `json:"region"`
 }
 
 // Volume: volume.
@@ -492,6 +498,9 @@ type Cluster struct {
 	// MonoAz: monoAZ details.
 	// Precisely one of MultiAz, MonoAz must be set.
 	MonoAz *ClusterMonoAZDetails `json:"mono_az,omitempty"`
+
+	// Srn: sRN of the cluster.
+	Srn string `json:"srn"`
 }
 
 // NodeType: node type.
@@ -523,11 +532,27 @@ type NodeType struct {
 
 	// ClusterRange: cluster range associated with the node type offer.
 	ClusterRange string `json:"cluster_range"`
+
+	// Srn: sRN of the node type.
+	Srn string `json:"srn"`
+
+	// Region: region on which the node type is available.
+	Region scw.Region `json:"region"`
 }
 
 // User: user.
 type User struct {
+	// Username: name of the user.
 	Username string `json:"username"`
+
+	// ClusterID: ID of the user's cluster.
+	ClusterID string `json:"cluster_id"`
+
+	// Region: region of the cluster associated with the user.
+	Region scw.Region `json:"region"`
+
+	// Srn: sRN of the user.
+	Srn string `json:"srn"`
 }
 
 // Version: version.
@@ -540,6 +565,12 @@ type Version struct {
 
 	// AvailableSettings: cluster configuration settings you are able to change for clusters running this version. Each item in `available_settings` describes one configurable cluster setting.
 	AvailableSettings []*VersionAvailableSetting `json:"available_settings"`
+
+	// Srn: sRN of the version.
+	Srn string `json:"srn"`
+
+	// Region: region of the version.
+	Region scw.Region `json:"region"`
 }
 
 // CreateClusterRequest: create cluster request.

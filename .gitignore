@@ -1,6 +1,7 @@
 .idea
 .vscode
 node_modules
+release_notes.md
 
 # Coverage reports
 coverage.out

@@ -989,8 +989,9 @@ access_key: SCW1234567890ABCDEFG
 			ActiveProfile: s(v2ValidProfile),
 			Profiles: map[string]*Profile{
 				"profile1": {
-					AccessKey: s(v2ValidAccessKey2),
-					SecretKey: s(v2ValidSecretKey2),
+					AccessKey:     s(v2ValidAccessKey2),
+					SecretKey:     s(v2ValidSecretKey2),
+					SendTelemetry: b(false),
 				},
 				"profile2": {
 					AccessKey: s(v2ValidAccessKey2),
@@ -1082,6 +1083,7 @@ profiles:
     # s3_use_path_style: false
     # insecure: false
     # user_agent: scaleway-sdk-go/VERSION (GOVERSION; GOOS; ARCH)
+    send_telemetry: false
 
   profile2:
     access_key: SCW234567890ABCDEFGH
@@ -1095,6 +1097,7 @@ profiles:
     # s3_use_path_style: false
     # insecure: false
     # user_agent: scaleway-sdk-go/VERSION (GOVERSION; GOOS; ARCH)
+    # send_telemetry: false
 `,
 	}))
 }

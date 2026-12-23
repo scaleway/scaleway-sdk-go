@@ -182,6 +182,49 @@ func (enum *ListWorkflowRunsRequestOrderBy) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+type ObjectStorageTaskReason string
+
+const (
+	ObjectStorageTaskReasonUnknownDefaultRunReason = ObjectStorageTaskReason("unknown_default_run_reason")
+	ObjectStorageTaskReasonTimeout                 = ObjectStorageTaskReason("timeout")
+	ObjectStorageTaskReasonCancellation            = ObjectStorageTaskReason("cancellation")
+	ObjectStorageTaskReasonTechnicalError          = ObjectStorageTaskReason("technical_error")
+	ObjectStorageTaskReasonFunctionalError         = ObjectStorageTaskReason("functional_error")
+)
+
+func (enum ObjectStorageTaskReason) String() string {
+	if enum == "" {
+		// return default value if empty
+		return string(ObjectStorageTaskReasonUnknownDefaultRunReason)
+	}
+	return string(enum)
+}
+
+func (enum ObjectStorageTaskReason) Values() []ObjectStorageTaskReason {
+	return []ObjectStorageTaskReason{
+		"unknown_default_run_reason",
+		"timeout",
+		"cancellation",
+		"technical_error",
+		"functional_error",
+	}
+}
+
+func (enum ObjectStorageTaskReason) MarshalJSON() ([]byte, error) {
+	return []byte(fmt.Sprintf(`"%s"`, enum)), nil
+}
+
+func (enum *ObjectStorageTaskReason) UnmarshalJSON(data []byte) error {
+	tmp := ""
+
+	if err := json.Unmarshal(data, &tmp); err != nil {
+		return err
+	}
+
+	*enum = ObjectStorageTaskReason(ObjectStorageTaskReason(tmp).String())
+	return nil
+}
+
 type RunServerlessContainersTaskAction string
 
 const (
@@ -371,49 +414,6 @@ func (enum *RunStatus) UnmarshalJSON(data []byte) error {
 	}
 
 	*enum = RunStatus(RunStatus(tmp).String())
-	return nil
-}
-
-type S3TaskReason string
-
-const (
-	S3TaskReasonUnknownDefaultRunReason = S3TaskReason("unknown_default_run_reason")
-	S3TaskReasonTimeout                 = S3TaskReason("timeout")
-	S3TaskReasonCancellation            = S3TaskReason("cancellation")
-	S3TaskReasonTechnicalError          = S3TaskReason("technical_error")
-	S3TaskReasonFunctionalError         = S3TaskReason("functional_error")
-)
-
-func (enum S3TaskReason) String() string {
-	if enum == "" {
-		// return default value if empty
-		return string(S3TaskReasonUnknownDefaultRunReason)
-	}
-	return string(enum)
-}
-
-func (enum S3TaskReason) Values() []S3TaskReason {
-	return []S3TaskReason{
-		"unknown_default_run_reason",
-		"timeout",
-		"cancellation",
-		"technical_error",
-		"functional_error",
-	}
-}
-
-func (enum S3TaskReason) MarshalJSON() ([]byte, error) {
-	return []byte(fmt.Sprintf(`"%s"`, enum)), nil
-}
-
-func (enum *S3TaskReason) UnmarshalJSON(data []byte) error {
-	tmp := ""
-
-	if err := json.Unmarshal(data, &tmp); err != nil {
-		return err
-	}
-
-	*enum = S3TaskReason(S3TaskReason(tmp).String())
 	return nil
 }
 
@@ -613,6 +613,16 @@ type DefaultTask struct {
 	ErrorMessage *string `json:"error_message"`
 }
 
+// ObjectStorageTask: object storage task.
+type ObjectStorageTask struct {
+	Action string `json:"action"`
+
+	// Reason: default value: unknown_default_run_reason
+	Reason *ObjectStorageTaskReason `json:"reason"`
+
+	ErrorMessage *string `json:"error_message"`
+}
+
 // RunServerlessContainersTask: run serverless containers task.
 type RunServerlessContainersTask struct {
 	// ContainerID: unique identifier of the serverless-container deployment.
@@ -634,16 +644,6 @@ type RunServerlessContainersTask struct {
 	Reason *RunServerlessContainersTaskReason `json:"reason"`
 
 	// ErrorMessage: error message of the task run.
-	ErrorMessage *string `json:"error_message"`
-}
-
-// S3Task: s3 task.
-type S3Task struct {
-	Action string `json:"action"`
-
-	// Reason: default value: unknown_default_run_reason
-	Reason *S3TaskReason `json:"reason"`
-
 	ErrorMessage *string `json:"error_message"`
 }
 
@@ -748,47 +748,50 @@ type TaskRun struct {
 	Output *string `json:"output"`
 
 	// ServerlessJobTaskRunDetails: task run details for a serverless-job task.
-	// Precisely one of ServerlessJobTaskRunDetails, RaiseTaskRunDetails, SetTaskRunDetails, CallHTTPTaskRunDetails, WaitTaskRunDetails, ServerlessFunctionTaskRunDetails, RunServerlessContainerTaskRunDetails, CallServerlessContainerTaskRunDetails, S3TaskRunDetails, GenerativeAPITaskRunDetails must be set.
+	// Precisely one of ServerlessJobTaskRunDetails, RaiseTaskRunDetails, SetTaskRunDetails, CallHTTPTaskRunDetails, WaitTaskRunDetails, ServerlessFunctionTaskRunDetails, RunServerlessContainerTaskRunDetails, CallServerlessContainerTaskRunDetails, ObjectStorageTaskRunDetails, GenerativeAPITaskRunDetails must be set.
 	ServerlessJobTaskRunDetails *ServerlessJobsTask `json:"serverless_job_task_run_details,omitempty"`
 
 	// RaiseTaskRunDetails: task run details for a raise task.
-	// Precisely one of ServerlessJobTaskRunDetails, RaiseTaskRunDetails, SetTaskRunDetails, CallHTTPTaskRunDetails, WaitTaskRunDetails, ServerlessFunctionTaskRunDetails, RunServerlessContainerTaskRunDetails, CallServerlessContainerTaskRunDetails, S3TaskRunDetails, GenerativeAPITaskRunDetails must be set.
+	// Precisely one of ServerlessJobTaskRunDetails, RaiseTaskRunDetails, SetTaskRunDetails, CallHTTPTaskRunDetails, WaitTaskRunDetails, ServerlessFunctionTaskRunDetails, RunServerlessContainerTaskRunDetails, CallServerlessContainerTaskRunDetails, ObjectStorageTaskRunDetails, GenerativeAPITaskRunDetails must be set.
 	RaiseTaskRunDetails *DefaultTask `json:"raise_task_run_details,omitempty"`
 
 	// SetTaskRunDetails: task run details for a set task.
-	// Precisely one of ServerlessJobTaskRunDetails, RaiseTaskRunDetails, SetTaskRunDetails, CallHTTPTaskRunDetails, WaitTaskRunDetails, ServerlessFunctionTaskRunDetails, RunServerlessContainerTaskRunDetails, CallServerlessContainerTaskRunDetails, S3TaskRunDetails, GenerativeAPITaskRunDetails must be set.
+	// Precisely one of ServerlessJobTaskRunDetails, RaiseTaskRunDetails, SetTaskRunDetails, CallHTTPTaskRunDetails, WaitTaskRunDetails, ServerlessFunctionTaskRunDetails, RunServerlessContainerTaskRunDetails, CallServerlessContainerTaskRunDetails, ObjectStorageTaskRunDetails, GenerativeAPITaskRunDetails must be set.
 	SetTaskRunDetails *DefaultTask `json:"set_task_run_details,omitempty"`
 
 	// CallHTTPTaskRunDetails: task run details for a call http task.
-	// Precisely one of ServerlessJobTaskRunDetails, RaiseTaskRunDetails, SetTaskRunDetails, CallHTTPTaskRunDetails, WaitTaskRunDetails, ServerlessFunctionTaskRunDetails, RunServerlessContainerTaskRunDetails, CallServerlessContainerTaskRunDetails, S3TaskRunDetails, GenerativeAPITaskRunDetails must be set.
+	// Precisely one of ServerlessJobTaskRunDetails, RaiseTaskRunDetails, SetTaskRunDetails, CallHTTPTaskRunDetails, WaitTaskRunDetails, ServerlessFunctionTaskRunDetails, RunServerlessContainerTaskRunDetails, CallServerlessContainerTaskRunDetails, ObjectStorageTaskRunDetails, GenerativeAPITaskRunDetails must be set.
 	CallHTTPTaskRunDetails *DefaultTask `json:"call_http_task_run_details,omitempty"`
 
 	// WaitTaskRunDetails: task run details for a wait task.
-	// Precisely one of ServerlessJobTaskRunDetails, RaiseTaskRunDetails, SetTaskRunDetails, CallHTTPTaskRunDetails, WaitTaskRunDetails, ServerlessFunctionTaskRunDetails, RunServerlessContainerTaskRunDetails, CallServerlessContainerTaskRunDetails, S3TaskRunDetails, GenerativeAPITaskRunDetails must be set.
+	// Precisely one of ServerlessJobTaskRunDetails, RaiseTaskRunDetails, SetTaskRunDetails, CallHTTPTaskRunDetails, WaitTaskRunDetails, ServerlessFunctionTaskRunDetails, RunServerlessContainerTaskRunDetails, CallServerlessContainerTaskRunDetails, ObjectStorageTaskRunDetails, GenerativeAPITaskRunDetails must be set.
 	WaitTaskRunDetails *DefaultTask `json:"wait_task_run_details,omitempty"`
 
 	// ServerlessFunctionTaskRunDetails: task run details for a serverless-function task.
-	// Precisely one of ServerlessJobTaskRunDetails, RaiseTaskRunDetails, SetTaskRunDetails, CallHTTPTaskRunDetails, WaitTaskRunDetails, ServerlessFunctionTaskRunDetails, RunServerlessContainerTaskRunDetails, CallServerlessContainerTaskRunDetails, S3TaskRunDetails, GenerativeAPITaskRunDetails must be set.
+	// Precisely one of ServerlessJobTaskRunDetails, RaiseTaskRunDetails, SetTaskRunDetails, CallHTTPTaskRunDetails, WaitTaskRunDetails, ServerlessFunctionTaskRunDetails, RunServerlessContainerTaskRunDetails, CallServerlessContainerTaskRunDetails, ObjectStorageTaskRunDetails, GenerativeAPITaskRunDetails must be set.
 	ServerlessFunctionTaskRunDetails *DefaultTask `json:"serverless_function_task_run_details,omitempty"`
 
 	// RunServerlessContainerTaskRunDetails: task run details for a run-serverless-container task.
-	// Precisely one of ServerlessJobTaskRunDetails, RaiseTaskRunDetails, SetTaskRunDetails, CallHTTPTaskRunDetails, WaitTaskRunDetails, ServerlessFunctionTaskRunDetails, RunServerlessContainerTaskRunDetails, CallServerlessContainerTaskRunDetails, S3TaskRunDetails, GenerativeAPITaskRunDetails must be set.
+	// Precisely one of ServerlessJobTaskRunDetails, RaiseTaskRunDetails, SetTaskRunDetails, CallHTTPTaskRunDetails, WaitTaskRunDetails, ServerlessFunctionTaskRunDetails, RunServerlessContainerTaskRunDetails, CallServerlessContainerTaskRunDetails, ObjectStorageTaskRunDetails, GenerativeAPITaskRunDetails must be set.
 	RunServerlessContainerTaskRunDetails *RunServerlessContainersTask `json:"run_serverless_container_task_run_details,omitempty"`
 
 	// CallServerlessContainerTaskRunDetails: task run details for a call-serverless-container task.
-	// Precisely one of ServerlessJobTaskRunDetails, RaiseTaskRunDetails, SetTaskRunDetails, CallHTTPTaskRunDetails, WaitTaskRunDetails, ServerlessFunctionTaskRunDetails, RunServerlessContainerTaskRunDetails, CallServerlessContainerTaskRunDetails, S3TaskRunDetails, GenerativeAPITaskRunDetails must be set.
+	// Precisely one of ServerlessJobTaskRunDetails, RaiseTaskRunDetails, SetTaskRunDetails, CallHTTPTaskRunDetails, WaitTaskRunDetails, ServerlessFunctionTaskRunDetails, RunServerlessContainerTaskRunDetails, CallServerlessContainerTaskRunDetails, ObjectStorageTaskRunDetails, GenerativeAPITaskRunDetails must be set.
 	CallServerlessContainerTaskRunDetails *DefaultTask `json:"call_serverless_container_task_run_details,omitempty"`
 
-	// S3TaskRunDetails: task run details for a S3 task.
-	// Precisely one of ServerlessJobTaskRunDetails, RaiseTaskRunDetails, SetTaskRunDetails, CallHTTPTaskRunDetails, WaitTaskRunDetails, ServerlessFunctionTaskRunDetails, RunServerlessContainerTaskRunDetails, CallServerlessContainerTaskRunDetails, S3TaskRunDetails, GenerativeAPITaskRunDetails must be set.
-	S3TaskRunDetails *S3Task `json:"s3_task_run_details,omitempty"`
+	// ObjectStorageTaskRunDetails: task run details for a Object Storage task.
+	// Precisely one of ServerlessJobTaskRunDetails, RaiseTaskRunDetails, SetTaskRunDetails, CallHTTPTaskRunDetails, WaitTaskRunDetails, ServerlessFunctionTaskRunDetails, RunServerlessContainerTaskRunDetails, CallServerlessContainerTaskRunDetails, ObjectStorageTaskRunDetails, GenerativeAPITaskRunDetails must be set.
+	ObjectStorageTaskRunDetails *ObjectStorageTask `json:"object_storage_task_run_details,omitempty"`
 
 	// GenerativeAPITaskRunDetails: task run details for a generative-api task.
-	// Precisely one of ServerlessJobTaskRunDetails, RaiseTaskRunDetails, SetTaskRunDetails, CallHTTPTaskRunDetails, WaitTaskRunDetails, ServerlessFunctionTaskRunDetails, RunServerlessContainerTaskRunDetails, CallServerlessContainerTaskRunDetails, S3TaskRunDetails, GenerativeAPITaskRunDetails must be set.
+	// Precisely one of ServerlessJobTaskRunDetails, RaiseTaskRunDetails, SetTaskRunDetails, CallHTTPTaskRunDetails, WaitTaskRunDetails, ServerlessFunctionTaskRunDetails, RunServerlessContainerTaskRunDetails, CallServerlessContainerTaskRunDetails, ObjectStorageTaskRunDetails, GenerativeAPITaskRunDetails must be set.
 	GenerativeAPITaskRunDetails *DefaultTask `json:"generative_api_task_run_details,omitempty"`
 
 	// RunIteration: run iteration of the task (in loop or retry).
 	RunIteration *int32 `json:"run_iteration"`
+
+	// Input: JSON representation of the resolved input of the task, only set when the workflow run was started in verbose mode.
+	Input *string `json:"input"`
 }
 
 // CreateWorkflowDefinitionRequestCronScheduleConfig: create workflow definition request cron schedule config.
@@ -852,22 +855,6 @@ type WorkflowDefinition struct {
 	Srn string `json:"srn"`
 }
 
-//nolint:unused,nolintlint // generated, no check on whether it's used or not
-func (m *WorkflowDefinition) setSRN(platform string) {
-	if m.Srn != "" {
-		// if the field is set server-side, trust the server
-		return
-	}
-
-	// We do not check that *m.XYZ != "", as there are currently no use cases for an
-	// optional value in an SRN where the value set to the empty string makes sense.
-
-	if fmt.Sprint(m.Region) != "" && fmt.Sprint(m.ID) != "" {
-		m.Srn = fmt.Sprintf("srn://data-orchestrator.%s/regions/%s/workflow-definitions/%s", platform, fmt.Sprint(m.Region), fmt.Sprint(m.ID))
-		return
-	}
-}
-
 // WorkflowRun: workflow run.
 type WorkflowRun struct {
 	// ID: unique identifier.
@@ -878,6 +865,9 @@ type WorkflowRun struct {
 
 	// WorkflowDefinitionName: name of the workflow definition.
 	WorkflowDefinitionName string `json:"workflow_definition_name"`
+
+	// Verbose: defines whether the workflow run was started in verbose mode.
+	Verbose bool `json:"verbose"`
 
 	// WorkflowVersionID: unique identifier of the workflow version.
 	WorkflowVersionID string `json:"workflow_version_id"`
@@ -929,22 +919,6 @@ type WorkflowRun struct {
 
 	// Srn: the SRN of the workflow run.
 	Srn string `json:"srn"`
-}
-
-//nolint:unused,nolintlint // generated, no check on whether it's used or not
-func (m *WorkflowRun) setSRN(platform string) {
-	if m.Srn != "" {
-		// if the field is set server-side, trust the server
-		return
-	}
-
-	// We do not check that *m.XYZ != "", as there are currently no use cases for an
-	// optional value in an SRN where the value set to the empty string makes sense.
-
-	if fmt.Sprint(m.Region) != "" && fmt.Sprint(m.ID) != "" {
-		m.Srn = fmt.Sprintf("srn://data-orchestrator.%s/regions/%s/workflow-runs/%s", platform, fmt.Sprint(m.Region), fmt.Sprint(m.ID))
-		return
-	}
 }
 
 // UpdateWorkflowDefinitionRequestCronScheduleConfig: update workflow definition request cron schedule config.
@@ -1162,6 +1136,9 @@ type StartWorkflowDefinitionRequest struct {
 
 	// EnvironmentVariables: contextual environment variables for this specific workflow run.
 	EnvironmentVariables *map[string]string `json:"environment_variables,omitempty"`
+
+	// Verbose: defines whether to start the workflow run in verbose mode, exposing the input of every task run.
+	Verbose bool `json:"verbose"`
 }
 
 // TerminateWorkflowRunRequest: terminate workflow run request.
@@ -1269,10 +1246,6 @@ func (s *API) CreateWorkflowDefinition(req *CreateWorkflowDefinitionRequest, opt
 	if err != nil {
 		return nil, err
 	}
-	apiMetadata, err := s.client.GetAPIMetadata()
-	if err == nil {
-		resp.setSRN(apiMetadata.Domain)
-	}
 	return &resp, nil
 }
 
@@ -1303,10 +1276,6 @@ func (s *API) GetWorkflowDefinition(req *GetWorkflowDefinitionRequest, opts ...s
 	err = s.client.Do(scwReq, &resp, opts...)
 	if err != nil {
 		return nil, err
-	}
-	apiMetadata, err := s.client.GetAPIMetadata()
-	if err == nil {
-		resp.setSRN(apiMetadata.Domain)
 	}
 	return &resp, nil
 }
@@ -1363,12 +1332,6 @@ func (s *API) ListWorkflowDefinitions(req *ListWorkflowDefinitionsRequest, opts 
 	if err != nil {
 		return nil, err
 	}
-	apiMetadata, err := s.client.GetAPIMetadata()
-	if err == nil {
-		for _, el := range resp.WorkflowDefinitions {
-			el.setSRN(apiMetadata.Domain)
-		}
-	}
 	return &resp, nil
 }
 
@@ -1404,10 +1367,6 @@ func (s *API) UpdateWorkflowDefinition(req *UpdateWorkflowDefinitionRequest, opt
 	err = s.client.Do(scwReq, &resp, opts...)
 	if err != nil {
 		return nil, err
-	}
-	apiMetadata, err := s.client.GetAPIMetadata()
-	if err == nil {
-		resp.setSRN(apiMetadata.Domain)
 	}
 	return &resp, nil
 }
@@ -1510,10 +1469,6 @@ func (s *API) StartWorkflowDefinition(req *StartWorkflowDefinitionRequest, opts 
 	if err != nil {
 		return nil, err
 	}
-	apiMetadata, err := s.client.GetAPIMetadata()
-	if err == nil {
-		resp.setSRN(apiMetadata.Domain)
-	}
 	return &resp, nil
 }
 
@@ -1544,10 +1499,6 @@ func (s *API) GetWorkflowRun(req *GetWorkflowRunRequest, opts ...scw.RequestOpti
 	err = s.client.Do(scwReq, &resp, opts...)
 	if err != nil {
 		return nil, err
-	}
-	apiMetadata, err := s.client.GetAPIMetadata()
-	if err == nil {
-		resp.setSRN(apiMetadata.Domain)
 	}
 	return &resp, nil
 }
@@ -1657,12 +1608,6 @@ func (s *API) ListWorkflowRuns(req *ListWorkflowRunsRequest, opts ...scw.Request
 	if err != nil {
 		return nil, err
 	}
-	apiMetadata, err := s.client.GetAPIMetadata()
-	if err == nil {
-		for _, el := range resp.WorkflowRuns {
-			el.setSRN(apiMetadata.Domain)
-		}
-	}
 	return &resp, nil
 }
 
@@ -1698,10 +1643,6 @@ func (s *API) TerminateWorkflowRun(req *TerminateWorkflowRunRequest, opts ...scw
 	err = s.client.Do(scwReq, &resp, opts...)
 	if err != nil {
 		return nil, err
-	}
-	apiMetadata, err := s.client.GetAPIMetadata()
-	if err == nil {
-		resp.setSRN(apiMetadata.Domain)
 	}
 	return &resp, nil
 }
@@ -1739,10 +1680,6 @@ func (s *API) PauseWorkflowRun(req *PauseWorkflowRunRequest, opts ...scw.Request
 	if err != nil {
 		return nil, err
 	}
-	apiMetadata, err := s.client.GetAPIMetadata()
-	if err == nil {
-		resp.setSRN(apiMetadata.Domain)
-	}
 	return &resp, nil
 }
 
@@ -1778,10 +1715,6 @@ func (s *API) ResumeWorkflowRun(req *ResumeWorkflowRunRequest, opts ...scw.Reque
 	err = s.client.Do(scwReq, &resp, opts...)
 	if err != nil {
 		return nil, err
-	}
-	apiMetadata, err := s.client.GetAPIMetadata()
-	if err == nil {
-		resp.setSRN(apiMetadata.Domain)
 	}
 	return &resp, nil
 }

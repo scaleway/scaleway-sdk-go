@@ -47,10 +47,6 @@ component_management:
       name: dedibox
       paths:
         - ./api/dedibox/**
-    - component_id: documentdb
-      name: documentdb
-      paths:
-        - ./api/documentdb/**
     - component_id: domain
       name: domain
       paths:

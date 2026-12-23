@@ -655,6 +655,9 @@ type Device struct {
 	// ID: device ID, also used as MQTT Client ID or username.
 	ID string `json:"id"`
 
+	// Srn: device SRN.
+	Srn string `json:"srn"`
+
 	// Name: device name.
 	Name string `json:"name"`
 
@@ -700,6 +703,9 @@ type Device struct {
 type Network struct {
 	// ID: network ID.
 	ID string `json:"id"`
+
+	// Srn: network SRN.
+	Srn string `json:"srn"`
 
 	// Name: network name.
 	Name string `json:"name"`
@@ -768,6 +774,9 @@ type CreateRouteRequestS3Config struct {
 type Hub struct {
 	// ID: hub ID.
 	ID string `json:"id"`
+
+	// Srn: hub SRN.
+	Srn string `json:"srn"`
 
 	// Name: hub name.
 	Name string `json:"name"`
@@ -1599,6 +1608,9 @@ type Route struct {
 
 	// UpdatedAt: date at which the route was last updated.
 	UpdatedAt *time.Time `json:"updated_at"`
+
+	// Srn: route SRN.
+	Srn string `json:"srn"`
 
 	// Region: region of the route.
 	Region scw.Region `json:"region"`
