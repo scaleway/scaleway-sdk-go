@@ -122,7 +122,7 @@ func waitForLbInstances(timeout *time.Duration, retryInterval *time.Duration, ge
 			for _, i := range res.Instances {
 				_, isInstanceTerminal := terminalInstanceStatus[i.Status]
 				if !isInstanceTerminal {
-					return res, isTerminal, nil
+					return res, false, nil
 				}
 			}
 
@@ -164,11 +164,11 @@ func waitForPNLb(timeout *time.Duration, retryInterval *time.Duration, getPNs fu
 	pn, err := async.WaitSync(&async.WaitSyncConfig{
 		Get: func() (any, bool, error) {
 			pns, err := getPNs()
+			if err != nil {
+				return nil, false, err
+			}
 
 			for _, pn := range pns {
-				if err != nil {
-					return nil, false, err
-				}
 				// wait at the first not terminal state
 				_, isTerminal := terminalStatus[pn.Status]
 				if !isTerminal {
