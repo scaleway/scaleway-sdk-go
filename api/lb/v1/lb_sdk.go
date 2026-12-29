@@ -1236,6 +1236,9 @@ type IP struct {
 	// IpamIPID: ID of the IPAM IP address associated with the flexible IP.
 	IpamIPID *string `json:"ipam_ip_id"`
 
+	// IpamIPSrn: the SRN of the IPAM IP address associated with the flexible IP.
+	IpamIPSrn *string `json:"ipam_ip_srn"`
+
 	// Deprecated: Region: the region the IP address is in.
 	Region *scw.Region `json:"region,omitempty"`
 
@@ -1278,6 +1281,9 @@ type IpamIP struct {
 
 	// IPAddress: actual IP address.
 	IPAddress string `json:"ip_address"`
+
+	// IPSrn: the SRN of the IPAM IP.
+	IPSrn string `json:"ip_srn"`
 }
 
 // Subscriber: Subscriber.
@@ -1904,6 +1910,9 @@ type PrivateNetwork struct {
 
 	// PrivateNetworkID: private Network ID.
 	PrivateNetworkID string `json:"private_network_id"`
+
+	// PrivateNetworkSrn: the SRN of the Private Network.
+	PrivateNetworkSrn string `json:"private_network_srn"`
 
 	// Status: status of Private Network connection.
 	// Default value: unknown
