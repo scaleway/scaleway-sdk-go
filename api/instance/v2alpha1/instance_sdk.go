@@ -822,6 +822,50 @@ func (enum *ServerArchitecture) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+type ServerCDROMOption string
+
+const (
+	ServerCDROMOptionUnknownCdromOption = ServerCDROMOption("unknown_cdrom_option")
+	// The CD-ROM device will be attached to this server if it has no public IP at boot time or it is a Windows Instance.
+	ServerCDROMOptionDefault = ServerCDROMOption("default")
+	// The CD-ROM device will be always attached to this server.
+	ServerCDROMOptionEnabled = ServerCDROMOption("enabled")
+	// The CD-ROM device will never be attached to this server.
+	ServerCDROMOptionDisabled = ServerCDROMOption("disabled")
+)
+
+func (enum ServerCDROMOption) String() string {
+	if enum == "" {
+		// return default value if empty
+		return string(ServerCDROMOptionUnknownCdromOption)
+	}
+	return string(enum)
+}
+
+func (enum ServerCDROMOption) Values() []ServerCDROMOption {
+	return []ServerCDROMOption{
+		"unknown_cdrom_option",
+		"default",
+		"enabled",
+		"disabled",
+	}
+}
+
+func (enum ServerCDROMOption) MarshalJSON() ([]byte, error) {
+	return []byte(fmt.Sprintf(`"%s"`, enum)), nil
+}
+
+func (enum *ServerCDROMOption) UnmarshalJSON(data []byte) error {
+	tmp := ""
+
+	if err := json.Unmarshal(data, &tmp); err != nil {
+		return err
+	}
+
+	*enum = ServerCDROMOption(ServerCDROMOption(tmp).String())
+	return nil
+}
+
 type ServerFilesystemStatus string
 
 const (
@@ -2417,6 +2461,10 @@ type CreateServerRequest struct {
 
 	// PublicNetworkInterface: public network interface configuration.
 	PublicNetworkInterface *CreateServerRequestPublicNetworkInterface `json:"public_network_interface,omitempty"`
+
+	// CdromOption: the option to determine the presence of a CD-ROM device on the server, exposing cloud-init or user data. If omitted, the `default` value is used.
+	// Default value: unknown_cdrom_option
+	CdromOption ServerCDROMOption `json:"cdrom_option"`
 }
 
 // CreateTemplateRequest: create template request.
@@ -2462,6 +2510,10 @@ type CreateTemplateRequest struct {
 
 	// WindowsRdpSSHKeyID: iAM ID of the SSH key used to encrypt the Windows `Administrator` password for RDP use.
 	WindowsRdpSSHKeyID *string `json:"windows_rdp_ssh_key_id,omitempty"`
+
+	// CdromOption: the option to determine the presence of a CD-ROM device on the server, exposing cloud-init or user data. If omitted, the `default` value is used.
+	// Default value: unknown_cdrom_option
+	CdromOption ServerCDROMOption `json:"cdrom_option"`
 }
 
 // DedicatedPool: dedicated pool.
@@ -3720,6 +3772,10 @@ type Server struct {
 
 	// MaintenanceInfo: maintenance information of this server, only available when there is a planned maintenance on this server.
 	MaintenanceInfo *ServerMaintenanceInfo `json:"maintenance_info"`
+
+	// CdromOption: the option to determine the presence of a CD-ROM device on the server, exposing cloud-init or user data.
+	// Default value: unknown_cdrom_option
+	CdromOption ServerCDROMOption `json:"cdrom_option"`
 }
 
 // SetSecurityGroupRulesRequest: set security group rules request.
@@ -3913,6 +3969,10 @@ type Template struct {
 	// WindowsRdpSSHKeyID: iAM ID of the SSH key used to encrypt the Windows `Administrator` password for RDP use.
 	WindowsRdpSSHKeyID *string `json:"windows_rdp_ssh_key_id"`
 
+	// CdromOption: the option to determine the presence of a CD-ROM device on the server, exposing cloud-init or user data. If omitted, the `default` value is used.
+	// Default value: unknown_cdrom_option
+	CdromOption ServerCDROMOption `json:"cdrom_option"`
+
 	// Zone: zone in which the template is located.
 	Zone scw.Zone `json:"zone"`
 }
@@ -4074,6 +4134,10 @@ type UpdateServerRequest struct {
 
 	// PublicNetworkInterface: new public network interface configuration.
 	PublicNetworkInterface *UpdateServerRequestPublicNetworkInterface `json:"public_network_interface,omitempty"`
+
+	// CdromOption: the option to determine the presence of a CD-ROM device on the server, exposing cloud-init or user data.
+	// Default value: unknown_cdrom_option
+	CdromOption *ServerCDROMOption `json:"cdrom_option,omitempty"`
 }
 
 // UpdateTemplateRequest: update template request.
@@ -4119,6 +4183,10 @@ type UpdateTemplateRequest struct {
 
 	// WindowsRdpSSHKeyID: new IAM ID of the SSH key used to encrypt the Windows `Administrator` password for RDP use.
 	WindowsRdpSSHKeyID *string `json:"windows_rdp_ssh_key_id,omitempty"`
+
+	// CdromOption: the option to determine the presence of a CD-ROM device on the server, exposing cloud-init or user data.
+	// Default value: unknown_cdrom_option
+	CdromOption *ServerCDROMOption `json:"cdrom_option,omitempty"`
 }
 
 // UserData: user data.
