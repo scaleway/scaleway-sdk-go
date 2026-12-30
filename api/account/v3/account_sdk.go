@@ -767,6 +767,9 @@ type ContractSignature struct {
 
 	// Contract: the contract signed.
 	Contract *Contract `json:"contract"`
+
+	// Srn: the SRN of the contract signature.
+	Srn string `json:"srn"`
 }
 
 // Project: project.

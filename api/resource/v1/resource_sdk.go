@@ -126,6 +126,7 @@ const (
 	ResourceTypeAccountMailingListSubscription     = ResourceType("account_mailing_list_subscription")
 	ResourceTypeAccountPhoneValidation             = ResourceType("account_phone_validation")
 	ResourceTypeAccountMfa                         = ResourceType("account_mfa")
+	ResourceTypeAccountContractSignature           = ResourceType("account_contract_signature")
 	ResourceTypeAppleSiliconServer                 = ResourceType("apple_silicon_server")
 	ResourceTypeAppleSiliconConnectivityDiagnostic = ResourceType("apple_silicon_connectivity_diagnostic")
 	ResourceTypeAppleSiliconRunner                 = ResourceType("apple_silicon_runner")
@@ -348,6 +349,7 @@ func (enum ResourceType) Values() []ResourceType {
 		"account_mailing_list_subscription",
 		"account_phone_validation",
 		"account_mfa",
+		"account_contract_signature",
 		"apple_silicon_server",
 		"apple_silicon_connectivity_diagnostic",
 		"apple_silicon_runner",
