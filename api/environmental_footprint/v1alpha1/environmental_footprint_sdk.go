@@ -75,6 +75,8 @@ const (
 	ProductCategoryServerlessContainers = ProductCategory("serverless_containers")
 	// The Serverless Jobs product category.
 	ProductCategoryServerlessJobs = ProductCategory("serverless_jobs")
+	// The File Storage product category.
+	ProductCategoryFileStorage = ProductCategory("file_storage")
 )
 
 func (enum ProductCategory) String() string {
@@ -104,6 +106,7 @@ func (enum ProductCategory) Values() []ProductCategory {
 		"serverless_functions",
 		"serverless_containers",
 		"serverless_jobs",
+		"file_storage",
 	}
 }
 
